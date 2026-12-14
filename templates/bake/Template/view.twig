@@ -1,0 +1,168 @@
+{#
+ Cronyx bake template: details of one record for the admin layout.
+#}
+{% set t = useDomain ? "__d('" ~ plugin ~ "', " : '__(' %}
+{% set associations = {'BelongsTo': [], 'HasOne': [], 'HasMany': [], 'BelongsToMany': []}|merge(associations) %}
+{% set fieldsData = Bake.getViewFieldsData(fields, schema, associations) %}
+{% set associationFields = fieldsData.associationFields %}
+{% set groupedFields = fieldsData.groupedFields %}
+{% set pK = '$' ~ singularVar ~ '->' ~ primaryKey[0] %}
+<?php
+/**
+ * @var \{{ namespace }}\View\AppView $this
+ * @var \{{ entityClass }} ${{ singularVar }}
+ */
+$this->assign('title', h(${{ singularVar }}->{{ displayField }}));
+$this->Breadcrumbs
+    ->add({{ t|raw }}'{{ pluralHumanName }}'), ['action' => 'index'])
+    ->add(h(${{ singularVar }}->{{ displayField }}));
+$this->Theme->load('sweetalert2');
+?>
+<?php $this->start('actions'); ?>
+<?= $this->Html->link({{ t|raw }}'List {{ pluralHumanName }}'), ['action' => 'index'], ['class' => 'btn btn-soft']) ?>
+<?= $this->Html->link(
+    '<i class="bi bi-pencil" aria-hidden="true"></i> ' . h({{ t|raw }}'Edit {{ singularHumanName }}')),
+    ['action' => 'edit', {{ pK|raw }}],
+    ['class' => 'btn btn-primary', 'escape' => false]
+) ?>
+<?= $this->Form->postLink(
+    '<i class="bi bi-trash" aria-hidden="true"></i> ' . h({{ t|raw }}'Delete {{ singularHumanName }}')),
+    ['action' => 'delete', {{ pK|raw }}],
+    [
+        'method' => 'delete',
+        'class' => 'btn btn-outline-danger',
+        'escapeTitle' => false,
+        'confirm' => {{ t|raw }}'Are you sure you want to delete # {0}?', {{ pK|raw }}),
+    ]
+) ?>
+<?php $this->end(); ?>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+{% if groupedFields['string'] %}
+    {%~ for field in groupedFields['string'] %}
+        {%~ if associationFields[field] is defined %}
+            {%~ set details = associationFields[field] %}
+            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ details.property|humanize }}') ?></dt>
+            <dd class="col-sm-9"><?= ${{ singularVar }}->hasValue('{{ details.property }}') ? $this->Html->link(${{ singularVar }}->{{ details.property }}->{{ details.displayField }}, ['controller' => '{{ details.controller }}', 'action' => 'view', ${{ singularVar }}->{{ details.property }}->{{ details.primaryKey[0] }}]) : '' ?></dd>
+        {%~ else %}
+            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+            <dd class="col-sm-9"><?= h(${{ singularVar }}->{{ field }}) ?></dd>
+        {%~ endif %}
+    {%~ endfor %}
+{% endif %}
+{% if associations.HasOne %}
+    {%~ for alias, details in associations.HasOne %}
+            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ alias|underscore|singularize|humanize }}') ?></dt>
+            <dd class="col-sm-9"><?= ${{ singularVar }}->hasValue('{{ details.property }}') ? $this->Html->link(${{ singularVar }}->{{ details.property }}->{{ details.displayField }}, ['controller' => '{{ details.controller }}', 'action' => 'view', ${{ singularVar }}->{{ details.property }}->{{ details.primaryKey[0] }}]) : '' ?></dd>
+    {%~ endfor %}
+{% endif %}
+{% if groupedFields.number %}
+    {%~ for field in groupedFields.number %}
+            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+        {%~ set columnData = Bake.columnData(field, schema) %}
+        {%~ if columnData.null %}
+            <dd class="col-sm-9"><?= ${{ singularVar }}->{{ field }} === null ? '' : $this->Number->format(${{ singularVar }}->{{ field }}) ?></dd>
+        {%~ else %}
+            <dd class="col-sm-9"><?= $this->Number->format(${{ singularVar }}->{{ field }}) ?></dd>
+        {%~ endif %}
+    {%~ endfor %}
+{% endif %}
+{% if groupedFields.enum %}
+    {%~ for field in groupedFields.enum %}
+            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+        {%~ set columnData = Bake.columnData(field, schema) %}
+        {%~ set supportsLabel = Bake.enumSupportsLabel(field, schema) %}
+        {%~ if columnData.null %}
+            <dd class="col-sm-9"><?= ${{ singularVar }}->{{ field }} === null ? '' : h(${{ singularVar }}->{{ field }}->{% if supportsLabel %}label(){% else %}value{% endif %}) ?></dd>
+        {%~ else %}
+            <dd class="col-sm-9"><?= h(${{ singularVar }}->{{ field }}->{% if supportsLabel %}label(){% else %}value{% endif %}) ?></dd>
+        {%~ endif %}
+    {%~ endfor %}
+{% endif %}
+{% if groupedFields.date %}
+    {%~ for field in groupedFields.date %}
+            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+            <dd class="col-sm-9"><?= h(${{ singularVar }}->{{ field }}) ?></dd>
+    {%~ endfor %}
+{% endif %}
+{% if groupedFields.boolean %}
+    {%~ for field in groupedFields.boolean %}
+            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+            <dd class="col-sm-9"><?= ${{ singularVar }}->{{ field }} ? $this->Theme->badge({{ t|raw }}'Yes'), 'success') : $this->Theme->badge({{ t|raw }}'No')) ?></dd>
+    {%~ endfor %}
+{% endif %}
+{% if groupedFields.text %}
+    {%~ for field in groupedFields.text %}
+            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+            <dd class="col-sm-9"><?= $this->Text->autoParagraph(h(${{ singularVar }}->{{ field }})) ?></dd>
+    {%~ endfor %}
+{% endif %}
+        </dl>
+    </div>
+</div>
+{% set relations = associations.BelongsToMany|merge(associations.HasMany) %}
+{% for alias, details in relations %}
+    {%~ set otherSingularVar = alias|singularize|variable %}
+    {%~ if otherSingularVar == singularVar %}
+        {%~ set otherSingularVar = otherSingularVar ~ 'Related' %}
+    {%~ endif %}
+    {%~ set otherPluralHumanName = details.controller|underscore|humanize %}
+    {%~ set otherPk = '$' ~ otherSingularVar ~ '->' ~ details.primaryKey[0] %}
+
+<?php $this->start('related{{ alias }}'); ?>
+<table class="table table-hover align-middle mb-0">
+    <thead>
+        <tr>
+    {%~ for field in details.fields %}
+            <th scope="col"><?= {{ t|raw }}'{{ field|humanize }}') ?></th>
+    {%~ endfor %}
+            <th scope="col" class="text-end"><?= {{ t|raw }}'Actions') ?></th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php foreach (${{ singularVar }}->{{ details.property }} as ${{ otherSingularVar }}) : ?>
+        <tr>
+    {%~ for field in details.fields %}
+            <td><?= h(${{ otherSingularVar }}->{{ field }}) ?></td>
+    {%~ endfor %}
+            <td class="text-end text-nowrap">
+                <?= $this->Html->link(
+                    '<i class="bi bi-eye" aria-hidden="true"></i>',
+                    ['controller' => '{{ details.controller }}', 'action' => 'view', {{ otherPk|raw }}],
+                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'View'), 'aria-label' => {{ t|raw }}'View')]
+                ) ?>
+                <?= $this->Html->link(
+                    '<i class="bi bi-pencil" aria-hidden="true"></i>',
+                    ['controller' => '{{ details.controller }}', 'action' => 'edit', {{ otherPk|raw }}],
+                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'Edit'), 'aria-label' => {{ t|raw }}'Edit')]
+                ) ?>
+                <?= $this->Form->postLink(
+                    '<i class="bi bi-trash" aria-hidden="true"></i>',
+                    ['controller' => '{{ details.controller }}', 'action' => 'delete', {{ otherPk|raw }}],
+                    [
+                        'method' => 'delete',
+                        'class' => 'btn btn-sm cronyx-icon-btn',
+                        'escapeTitle' => false,
+                        'title' => {{ t|raw }}'Delete'),
+                        'aria-label' => {{ t|raw }}'Delete'),
+                        'confirm' => {{ t|raw }}'Are you sure you want to delete # {0}?', {{ otherPk|raw }}),
+                    ]
+                ) ?>
+            </td>
+        </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
+<?php $this->end(); ?>
+<?php if (!empty(${{ singularVar }}->{{ details.property }})) : ?>
+<div class="mb-4">
+    <?= $this->Theme->component('card', [
+        'title' => {{ t|raw }}'Related {{ otherPluralHumanName }}'),
+        'body' => $this->fetch('related{{ alias }}'),
+        'flush' => true,
+    ]) ?>
+</div>
+<?php endif; ?>
+{% endfor %}

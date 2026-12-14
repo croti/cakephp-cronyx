@@ -1,0 +1,65 @@
+{#
+ Cronyx bake element: the form of add and edit, for the admin layout.
+ It continues the PHP block opened by add.twig and edit.twig.
+#}
+{% set t = useDomain ? "__d('" ~ plugin ~ "', " : '__(' %}
+{% set fields = Bake.filterFields(fields, schema, modelObject) %}
+$this->assign('title', {{ t|raw }}'{{ action|humanize }} {{ singularHumanName }}'));
+$this->Breadcrumbs
+    ->add({{ t|raw }}'{{ pluralHumanName }}'), ['action' => 'index'])
+    ->add({{ t|raw }}'{{ action|humanize }}'));
+$this->Theme->load('sweetalert2');
+?>
+<?php $this->start('actions'); ?>
+<?= $this->Html->link({{ t|raw }}'Cancel'), ['action' => 'index'], ['class' => 'btn btn-soft']) ?>
+{% if 'add' not in action %}
+<?= $this->Form->postLink(
+    '<i class="bi bi-trash" aria-hidden="true"></i> ' . h({{ t|raw }}'Delete')),
+    ['action' => 'delete', ${{ singularVar }}->{{ primaryKey[0] }}],
+    [
+        'method' => 'delete',
+        'class' => 'btn btn-outline-danger',
+        'escapeTitle' => false,
+        'confirm' => {{ t|raw }}'Are you sure you want to delete # {0}?', ${{ singularVar }}->{{ primaryKey[0] }}),
+    ]
+) ?>
+{% endif %}
+<button type="submit" form="{{ singularVar|dasherize }}-form" class="btn btn-primary"><?= {{ t|raw }}'Save') ?></button>
+<?php $this->end(); ?>
+
+<div class="card">
+    <div class="card-body">
+        <?= $this->Form->create(${{ singularVar }}, ['id' => '{{ singularVar|dasherize }}-form']) ?>
+        <?php
+{% for field in fields %}
+    {%~ if field not in primaryKey %}
+        {%~ if keyFields[field] is defined %}
+            {%~ set fieldData = Bake.columnData(field, schema) %}
+            {%~ if fieldData.null %}
+        echo $this->Form->control('{{ field }}', ['options' => ${{ keyFields[field] }}, 'empty' => true]);
+            {%~ else %}
+        echo $this->Form->control('{{ field }}', ['options' => ${{ keyFields[field] }}]);
+            {%~ endif %}
+        {%~ elseif field not in ['created', 'modified', 'updated'] %}
+            {%~ set fieldData = Bake.columnData(field, schema) %}
+            {%~ if fieldData.type == 'boolean' %}
+        echo $this->Form->control('{{ field }}', ['switch' => true]);
+            {%~ elseif fieldData.type == 'text' %}
+        echo $this->Form->control('{{ field }}', ['rows' => 6]);
+            {%~ elseif fieldData.type in ['date', 'datetime', 'time'] and fieldData.null %}
+        echo $this->Form->control('{{ field }}', ['empty' => true]);
+            {%~ else %}
+        echo $this->Form->control('{{ field }}');
+            {%~ endif %}
+        {%~ endif %}
+    {%~ endif %}
+{% endfor %}
+{% if associations.BelongsToMany is defined %}
+    {%~ for assocName, assocData in associations.BelongsToMany %}
+        echo $this->Form->control('{{ assocData.property }}._ids', ['options' => ${{ assocData.variable }}]);
+    {%~ endfor %}
+{% endif %}
+        ?>
+        <?= $this->Form->end() ?>
+    </div>
+</div>

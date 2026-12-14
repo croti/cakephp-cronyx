@@ -1,0 +1,125 @@
+{#
+ Cronyx bake template: list of records for the admin layout.
+ Use: bin/cake bake template Posts --theme Cronyx --prefix Admin
+#}
+{% set t = useDomain ? "__d('" ~ plugin ~ "', " : '__(' %}
+{% set fields = Bake.filterFields(fields, schema, modelObject, indexColumns, ['binary', 'text']) %}
+{% set pk = '$' ~ singularVar ~ '->' ~ primaryKey[0] %}
+<?php
+/**
+ * @var \{{ namespace }}\View\AppView $this
+ * @var iterable<\{{ entityClass }}> ${{ pluralVar }}
+ */
+$this->assign('title', {{ t|raw }}'{{ pluralHumanName }}'));
+$this->Theme->load('sweetalert2');
+?>
+<?php $this->start('actions'); ?>
+<?= $this->Html->link(
+    '<i class="bi bi-plus-lg" aria-hidden="true"></i> ' . h({{ t|raw }}'New {{ singularHumanName }}')),
+    ['action' => 'add'],
+    ['class' => 'btn btn-primary', 'escape' => false]
+) ?>
+<?php $this->end(); ?>
+
+<?php if (count(${{ pluralVar }}) === 0) : ?>
+    <div class="card">
+        <?= $this->Theme->component('empty_state', [
+            'icon' => 'inbox',
+            'title' => {{ t|raw }}'No {{ pluralHumanName|lower }} yet'),
+            'action' => ['label' => {{ t|raw }}'New {{ singularHumanName }}'), 'url' => ['action' => 'add'], 'icon' => 'plus-lg'],
+        ]) ?>
+    </div>
+    <?php return; ?>
+<?php endif; ?>
+
+<?php $this->start('crudTable'); ?>
+<table class="table table-hover align-middle mb-0">
+    <thead>
+        <tr>
+{% for field in fields %}
+            <th scope="col"><?= $this->Paginator->sort('{{ field }}') ?></th>
+{% endfor %}
+            <th scope="col" class="text-end"><?= {{ t|raw }}'Actions') ?></th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php foreach (${{ pluralVar }} as ${{ singularVar }}) : ?>
+        <tr>
+{% for field in fields %}
+    {%~ set isKey = false %}
+    {%~ if associations.BelongsTo is defined %}
+        {%~ for alias, details in associations.BelongsTo %}
+            {%~ if field == details.foreignKey %}
+                {%~ set isKey = true %}
+            <td><?= ${{ singularVar }}->hasValue('{{ details.property }}') ? $this->Html->link(${{ singularVar }}->{{ details.property }}->{{ details.displayField }}, ['controller' => '{{ details.controller }}', 'action' => 'view', ${{ singularVar }}->{{ details.property }}->{{ details.primaryKey[0] }}]) : '' ?></td>
+            {%~ endif %}
+        {%~ endfor %}
+    {%~ endif %}
+    {%~ if isKey is not same as(true) %}
+        {%~ set columnData = Bake.columnData(field, schema) %}
+        {%~ set supportsLabel = Bake.enumSupportsLabel(field, schema) %}
+        {%~ if columnData.type starts with 'enum-' %}
+            <td><?= ${{ singularVar }}->{{ field }} === null ? '' : h(${{ singularVar }}->{{ field }}->{% if supportsLabel %}label(){% else %}value{% endif %}) ?></td>
+        {%~ elseif columnData.type == 'boolean' %}
+            <td><?= ${{ singularVar }}->{{ field }} ? $this->Theme->badge({{ t|raw }}'Yes'), 'success') : $this->Theme->badge({{ t|raw }}'No')) ?></td>
+        {%~ elseif field == displayField %}
+            <td class="fw-semibold"><?= $this->Html->link(h(${{ singularVar }}->{{ field }}), ['action' => 'view', {{ pk|raw }}], ['escape' => false]) ?></td>
+        {%~ elseif columnData.type not in ['integer', 'float', 'decimal', 'biginteger', 'smallinteger', 'tinyinteger'] %}
+            <td><?= h(${{ singularVar }}->{{ field }}) ?></td>
+        {%~ elseif columnData.null %}
+            <td><?= ${{ singularVar }}->{{ field }} === null ? '' : $this->Number->format(${{ singularVar }}->{{ field }}) ?></td>
+        {%~ else %}
+            <td><?= $this->Number->format(${{ singularVar }}->{{ field }}) ?></td>
+        {%~ endif %}
+    {%~ endif %}
+{% endfor %}
+            <td class="text-end text-nowrap">
+                <?= $this->Html->link(
+                    '<i class="bi bi-eye" aria-hidden="true"></i>',
+                    ['action' => 'view', {{ pk|raw }}],
+                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'View'), 'aria-label' => {{ t|raw }}'View')]
+                ) ?>
+                <?= $this->Html->link(
+                    '<i class="bi bi-pencil" aria-hidden="true"></i>',
+                    ['action' => 'edit', {{ pk|raw }}],
+                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'Edit'), 'aria-label' => {{ t|raw }}'Edit')]
+                ) ?>
+                <?= $this->Form->postLink(
+                    '<i class="bi bi-trash" aria-hidden="true"></i>',
+                    ['action' => 'delete', {{ pk|raw }}],
+                    [
+                        'method' => 'delete',
+                        'class' => 'btn btn-sm cronyx-icon-btn',
+                        'escapeTitle' => false,
+                        'title' => {{ t|raw }}'Delete'),
+                        'aria-label' => {{ t|raw }}'Delete'),
+                        'confirm' => {{ t|raw }}'Are you sure you want to delete # {0}?', {{ pk|raw }}),
+                    ]
+                ) ?>
+            </td>
+        </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
+<?php $this->end(); ?>
+
+<?php $this->start('crudFooter'); ?>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <span class="small text-body-secondary"><?= $this->Paginator->counter({{ t|raw }}'Page {{ '{{' }}page{{ '}}' }} of {{ '{{' }}pages{{ '}}' }}, showing {{ '{{' }}current{{ '}}' }} record(s) out of {{ '{{' }}count{{ '}}' }} total')) ?></span>
+    <nav aria-label="<?= h({{ t|raw }}'Pages')) ?>">
+        <ul class="pagination pagination-sm mb-0">
+            <?= $this->Paginator->first('<i class="bi bi-chevron-double-left" aria-hidden="true"></i>', ['escape' => false]) ?>
+            <?= $this->Paginator->prev('<i class="bi bi-chevron-left" aria-hidden="true"></i>', ['escape' => false]) ?>
+            <?= $this->Paginator->numbers() ?>
+            <?= $this->Paginator->next('<i class="bi bi-chevron-right" aria-hidden="true"></i>', ['escape' => false]) ?>
+            <?= $this->Paginator->last('<i class="bi bi-chevron-double-right" aria-hidden="true"></i>', ['escape' => false]) ?>
+        </ul>
+    </nav>
+</div>
+<?php $this->end(); ?>
+
+<?= $this->Theme->component('card', [
+    'body' => $this->fetch('crudTable'),
+    'flush' => true,
+    'footer' => $this->fetch('crudFooter'),
+]) ?>

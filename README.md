@@ -237,6 +237,24 @@ TinyMCE is GPL-licensed and therefore not bundled. To use it, install it (`compo
 
 Without that script, fields fall back to Quill.
 
+## Bake templates
+
+With [CakePHP Bake](https://github.com/cakephp/bake) installed, Cronyx can generate the pages of a CRUD controller in its own look: `index`, `view`, `add` and `edit`.
+
+```bash
+bin/cake bake template Posts --theme Cronyx --prefix Admin
+```
+
+Add `--force` to overwrite existing files. The pages are meant for the `admin` layout, so use them below the `Admin` prefix or set the layout in the controller; the prefix does not change the generated code, only where the files go.
+
+- **index:** a card with a sortable table, boolean values as badges, the display field as link, icon buttons to view, edit and delete (with the themed confirm dialog), pagination with a counter, and an empty state when there are no records.
+- **view:** the fields as a description list, related records as tables in cards, and the actions in the toolbar.
+- **add** and **edit:** the form in a card; *Cancel*, *Delete* and *Save* sit in the toolbar. Booleans become switches, text fields get more rows.
+
+Titles, breadcrumbs and buttons use the `title` and `actions` blocks of the admin layout. Texts go through `__()`, or `__d()` with the plugin name when you bake for a plugin, so they land in your translation files.
+
+The templates are in `templates/bake/` and follow Bake's own structure. To change them for one app, copy a file to the same path in the app's `templates/bake/` folder; that one is used first.
+
 ## Translations
 
 All texts of the plugin are in English and run through `__d('cronyx', …)`. A German translation is bundled (`resources/locales/de_DE/cronyx.po`); it is used when the app's locale is `de_DE`.
