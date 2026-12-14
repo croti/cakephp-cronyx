@@ -62,6 +62,10 @@ $this->viewBuilder()->setTheme('Cronyx');
 $this->viewBuilder()->setLayout('admin');
 ```
 
+Check that `config/plugins.php` now lists `BootstrapUI` and `Cronyx`: Composer only installs the packages, CakePHP loads only the plugins listed there. Without them the theme, its helpers and its assets (`/cronyx/css/cronyx.css`) are not found.
+
+The home page of a new CakePHP app (`templates/Pages/home.php`) brings its own HTML and uses no layout, so it never shows the theme. Replace it with your own page, or open any other page to see Cronyx.
+
 ## Configuration
 
 Set what differs from the defaults under the `Cronyx` key, e.g. in `config/app.php`. Your values are merged over the defaults, lists are replaced.
