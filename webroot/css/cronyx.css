@@ -53,6 +53,7 @@
     --cronyx-raised: #f3f5f9;
     --cronyx-input-bg: #ffffff;
     --cronyx-input-border: #d5d9e2;
+    --cronyx-control-border: #b3bac8; /* checkboxes, radios, range tracks */
     --cronyx-shadow: 0 2px 14px rgba(20, 24, 40, 0.06);
     --cronyx-shadow-lg: 0 10px 40px rgba(20, 24, 40, 0.14);
 
@@ -87,6 +88,7 @@
     --cronyx-raised: #1c1f26;
     --cronyx-input-bg: #0f1114;
     --cronyx-input-border: #2a2e37;
+    --cronyx-control-border: #4b5162;
     --cronyx-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     --cronyx-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
 
@@ -130,6 +132,13 @@ body {
    so inputs, buttons and spacing shrink together with the text. */
 html[data-cronyx-area="admin"] {
     font-size: 13px;
+}
+/* Anchors (#section) stop below the sticky header instead of under it. */
+html {
+    scroll-padding-top: 6rem;
+}
+html[data-cronyx-area="admin"] {
+    scroll-padding-top: 7.5rem;
 }
 [data-cronyx-area="admin"] .badge {
     font-size: 0.875em;
@@ -256,6 +265,38 @@ html[data-cronyx-area="admin"] {
     background-color: var(--cronyx-input-bg);
     border-color: var(--cronyx-primary);
     box-shadow: 0 0 0 0.2rem rgba(var(--cronyx-primary-rgb), 0.25);
+}
+.form-check-input {
+    background-color: var(--cronyx-input-bg);
+    border-color: var(--cronyx-control-border);
+}
+.form-switch .form-check-input:not(:checked):not(:focus) {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%238a92a5'/%3e%3c/svg%3e");
+}
+.form-range::-webkit-slider-runnable-track {
+    background-color: var(--cronyx-control-border);
+}
+.form-range::-moz-range-track {
+    background-color: var(--cronyx-control-border);
+}
+.form-range::-webkit-slider-thumb {
+    background-color: var(--cronyx-primary);
+}
+.form-range::-webkit-slider-thumb:active {
+    background-color: var(--cronyx-primary-active);
+}
+.form-range::-moz-range-thumb {
+    background-color: var(--cronyx-primary);
+}
+.form-range::-moz-range-thumb:active {
+    background-color: var(--cronyx-primary-active);
+}
+/* separate rules: a list with an unknown pseudo-element is dropped as a whole */
+.form-range:focus::-webkit-slider-thumb {
+    box-shadow: 0 0 0 1px var(--bs-body-bg), 0 0 0 0.25rem rgba(var(--cronyx-primary-rgb), 0.25);
+}
+.form-range:focus::-moz-range-thumb {
+    box-shadow: 0 0 0 1px var(--bs-body-bg), 0 0 0 0.25rem rgba(var(--cronyx-primary-rgb), 0.25);
 }
 .form-check-input:checked {
     background-color: var(--cronyx-primary);

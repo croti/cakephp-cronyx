@@ -90,4 +90,14 @@
     };
 
     markActive(currentMode());
+
+    // Tooltips and popovers are opt-in in Bootstrap: start every one in the page.
+    if (window.bootstrap) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            window.bootstrap.Tooltip.getOrCreateInstance(el);
+        });
+        document.querySelectorAll('[data-bs-toggle="popover"]').forEach(function (el) {
+            window.bootstrap.Popover.getOrCreateInstance(el);
+        });
+    }
 })();

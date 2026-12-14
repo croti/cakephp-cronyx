@@ -1,8 +1,23 @@
 # Cronyx
 
-Dark, elegant Bootstrap 5 theme for CakePHP 5, with a frontend layout and an admin layout.
+Dark, elegant Bootstrap 5 theme for CakePHP 5: a frontend layout for the public site and a dense admin layout, both in light and dark.
 
-> Status: in development. Not ready for production use yet.
+![Admin area in dark mode](docs/admin-dark.png)
+
+| Light admin | Frontend | Extensions |
+|---|---|---|
+| ![Admin area in light mode](docs/admin-light.png) | ![Frontend in dark mode](docs/frontend-dark.png) | ![Tables, selects and charts](docs/extensions-dark.png) |
+
+- **Two areas:** a frontend layout (navbar, hero, footer) and an admin layout (header menu with rich dropdowns, toolbar with title, breadcrumbs and actions), plus sign-in and error layouts.
+- **Light, dark and auto** per area; the visitor's choice is remembered, a stored user setting can take precedence.
+- **Your brand:** name, logo, primary colour, corner radius, font and content width from the configuration.
+- **Components:** stat cards, cards, empty states and page headers, toned badges and buttons.
+- **Forms through [BootstrapUI](https://github.com/FriendsOfCake/bootstrap-ui)**, styled for both modes, plus a `richtext` field type.
+- **Extensions loaded per page:** DataTables, Tom Select, Flatpickr, Chart.js, SweetAlert2, Dropzone, Quill and highlight.js, started by data attributes.
+- **Everything local:** Bootstrap, icons, the Inter font and all libraries are bundled; no CDN.
+- English texts with a German translation.
+
+> Status: 0.x. Usable, but options may still change before 1.0.
 
 ## Requirements
 
@@ -37,13 +52,49 @@ class AppView extends View
 }
 ```
 
-Activate the theme in a controller:
+Activate the theme in a controller, e.g. in `AppController::beforeRender()`:
 
 ```php
 $this->viewBuilder()->setTheme('Cronyx');
 // admin area:
 $this->viewBuilder()->setLayout('admin');
 ```
+
+## Configuration
+
+Set what differs from the defaults under the `Cronyx` key, e.g. in `config/app.php`. Your values are merged over the defaults, lists are replaced.
+
+```php
+'Cronyx' => [
+    'name' => 'My App',
+    'logo' => 'logo.svg',
+    'colors' => ['primary' => '#7c5cff'],
+    'colorMode' => ['frontend' => 'auto', 'admin' => 'dark'],
+    'admin' => [
+        'search' => ['url' => ['controller' => 'Search', 'action' => 'index'], 'placeholder' => 'Search …'],
+        'user' => ['logout' => ['controller' => 'Users', 'action' => 'logout']],
+    ],
+    'footer' => [
+        'legal' => [['label' => 'Imprint', 'url' => '/imprint'], ['label' => 'Privacy', 'url' => '/privacy']],
+    ],
+],
+```
+
+| Key | Default | Purpose |
+|---|---|---|
+| `name`, `logo` | `'Cronyx'`, `null` | Brand next to the logo and in the page title; without a logo a coloured tile is shown |
+| `colors` | `primary` `#2f6fed` | Primary colour; `linkLight` and `linkDark` tune link contrast per mode |
+| `radius`, `font` | `0.5rem`, `'inter'` | Corner radius; `'inter'` (bundled) or `'system'` |
+| `container` | frontend `xl`, admin `xxl` | Content width: `sm` … `xxl` or `fluid` |
+| `colorMode` | frontend `auto`, admin `dark` | Start mode per area, cookie name, optional `userPreference` callable |
+| `adminLayouts`, `adminPrefixes` | `admin`, `login`; `Admin` | What counts as the admin area |
+| `menus`, `menuProvider` | empty | Navigation, see [Menus](#menus) |
+| `admin` | | Brand link target, header search, user menu fields, links and logout, footer line |
+| `navbar` | | Frontend call-to-action button, colour mode switch |
+| `footer` | | Frontend footer: description, up to three columns, legal links, copyright |
+| `extensions`, `richtext` | | See [Extensions](#extensions) |
+
+Every option is described in [config/cronyx.php](config/cronyx.php).
 
 ## Layouts
 
@@ -55,6 +106,54 @@ $this->viewBuilder()->setLayout('admin');
 | `error` | Error pages (`templates/Error/error400.php`, `error500.php`); in debug mode CakePHP's developer page is shown |
 
 Pages below a routing prefix in `Cronyx.adminPrefixes` (default `Admin`) belong to the admin area.
+
+The layouts read these blocks and view variables:
+
+| Block / variable | Layout | Content |
+|---|---|---|
+| `title` block | all | Page title (toolbar, sign-in card, `<title>`) |
+| `$this->Breadcrumbs` | `admin`, `page_header` | Breadcrumbs in the toolbar or page header |
+| `actions` block | `admin` | Buttons on the right of the toolbar |
+| `headerActions` block | `admin` | Icon buttons in the header, before the colour mode switch and user menu |
+| `subtitle` variable | `admin`, `login` | Line below the title |
+| `cronyxToolbar` variable | `admin` | `false` hides the toolbar |
+| `cronyxUser` variable | `admin` | Signed-in user (`name`, `email`, `role`) when the Authentication plugin's `identity` is not used |
+| `hero` block | `default` | Full-width area between navbar and content |
+| `below` block | `login` | Text below the card, e.g. a sign-up link |
+
+```php
+$this->assign('title', 'Posts');
+$this->Breadcrumbs->add('Content')->add('Posts');
+$this->start('actions');
+echo $this->Html->link('New post', ['action' => 'add'], ['class' => 'btn btn-primary']);
+$this->end();
+```
+
+## Colour mode
+
+Each area starts in its configured mode (`light`, `dark` or `auto`, which follows the operating system). The switch in the navbar and in the admin header stores the visitor's choice in a cookie per area, and the page is rendered in that mode right away, without a flash of the wrong colours. To keep the choice per user, pass a callable that returns the stored setting:
+
+```php
+'colorMode' => [
+    'userPreference' => fn ($request, string $area) => $request->getAttribute('identity')?->get('color_mode'),
+],
+```
+
+From JavaScript: `Cronyx.setColorMode('dark')`.
+
+## Bootstrap and extra classes
+
+Pages use plain Bootstrap 5.3 markup, so its documentation applies; buttons, alerts, tables, forms, tabs, modals and the rest follow the theme in both modes. Cronyx adds a few classes:
+
+| Class | Use |
+|---|---|
+| `btn-soft`, `btn-soft-primary` | Toned buttons for secondary actions |
+| `cronyx-icon-btn` | Icon-only button, e.g. in the header or table rows |
+| `cronyx-icon-tile` (`-sm`) | Toned square with an icon; combine with `bg-success-subtle text-success-emphasis` |
+| `cronyx-avatar` (`-lg`) | Initials of a user: `$this->Theme->initials('Anna Becker')` |
+| `cronyx-eyebrow` | Small upper-case label above a heading |
+
+Tooltips (`data-bs-toggle="tooltip"`) and popovers start on their own.
 
 ## Components
 
