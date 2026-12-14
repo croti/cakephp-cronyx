@@ -3,11 +3,13 @@ declare(strict_types=1);
 
 namespace Cronyx\View\Helper;
 
+use ArrayAccess;
 use Cake\Core\Configure;
 use Cake\I18n\I18n;
 use Cake\View\Helper;
 use Cronyx\View\ColorModeResolver;
 use function Cake\Core\h;
+use function Cake\I18n\__d;
 
 /**
  * Glue between the Cronyx configuration and the layouts.
@@ -209,6 +211,81 @@ class ThemeHelper extends Helper
         }
 
         return 'container-fluid cronyx-container-' . $size;
+    }
+
+    /**
+     * The signed-in user for the admin header, or null.
+     *
+     * Reads the `cronyxUser` view variable first (an array with name, email,
+     * role), then the request's `identity` attribute as set by the
+     * Authentication plugin, using the fields from `Cronyx.admin.user`.
+     *
+     * @return array{name: string, email: string|null, role: string|null, initials: string}|null
+     */
+    public function user(): ?array
+    {
+        $fields = (array)$this->setting('admin.user', []);
+        $source = $this->getView()->get('cronyxUser');
+        if ($source === null) {
+            $source = $this->getView()->getRequest()->getAttribute('identity');
+            if ($source === null) {
+                return null;
+            }
+        }
+
+        $name = $this->field($source, is_array($source) ? 'name' : ($fields['nameField'] ?? 'name'));
+        $email = $this->field($source, is_array($source) ? 'email' : ($fields['emailField'] ?? 'email'));
+        $role = $this->field($source, is_array($source) ? 'role' : ($fields['roleField'] ?? 'role'));
+        if ($name === null) {
+            $name = $email ?? __d('cronyx', 'Account');
+        }
+
+        return [
+            'name' => $name,
+            'email' => $email,
+            'role' => $role,
+            'initials' => $this->initials($name),
+        ];
+    }
+
+    /**
+     * Up to two upper-case initials of a name ("Max Mustermann" => "MM").
+     *
+     * @param string $name Name
+     * @return string
+     */
+    public function initials(string $name): string
+    {
+        $words = preg_split('/[\s@._-]+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $letters = '';
+        foreach (array_slice($words, 0, 2) as $word) {
+            $letters .= mb_strtoupper(mb_substr($word, 0, 1));
+        }
+
+        return $letters !== '' ? $letters : '?';
+    }
+
+    /**
+     * Read a string field from an array, an identity or an entity.
+     *
+     * @param mixed $source User data
+     * @param mixed $field Field name
+     * @return string|null
+     */
+    protected function field(mixed $source, mixed $field): ?string
+    {
+        if (!is_string($field) || $field === '') {
+            return null;
+        }
+        $value = null;
+        if (is_array($source) || $source instanceof ArrayAccess) {
+            $value = $source[$field] ?? null;
+        }
+        if ($value === null && is_object($source) && method_exists($source, 'get')) {
+            $value = $source->get($field);
+        }
+
+        return is_scalar($value) && (string)$value !== '' ? (string)$value : null;
     }
 
     /**

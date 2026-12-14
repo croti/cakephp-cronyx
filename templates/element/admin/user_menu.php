@@ -1,0 +1,60 @@
+<?php
+/**
+ * User avatar with dropdown (name, role, extra links, logout).
+ * Renders nothing when nobody is signed in.
+ *
+ * @var \Cake\View\View $this
+ */
+use function Cake\Core\h;
+
+$user = $this->Theme->user();
+if ($user === null) {
+    return;
+}
+$links = $this->Menu->normalize((array)$this->Theme->setting('admin.user.links', []));
+$logout = $this->Theme->setting('admin.user.logout');
+?>
+<div class="dropdown">
+    <button type="button" class="btn cronyx-user-btn" data-bs-toggle="dropdown" aria-expanded="false"
+        aria-label="<?= h(__d('cronyx', 'User menu')) ?>">
+        <span class="cronyx-avatar" aria-hidden="true"><?= h($user['initials']) ?></span>
+        <span class="cronyx-user-text d-none d-xxl-flex">
+            <span class="cronyx-user-name"><?= h($user['name']) ?></span>
+            <?php if ($user['role']) : ?><span class="cronyx-user-role"><?= h($user['role']) ?></span><?php endif; ?>
+        </span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end cronyx-user-menu">
+        <li class="d-flex align-items-center gap-3 px-2 py-2">
+            <span class="cronyx-avatar cronyx-avatar-lg" aria-hidden="true"><?= h($user['initials']) ?></span>
+            <span class="d-flex flex-column lh-sm min-w-0">
+                <strong class="text-truncate"><?= h($user['name']) ?></strong>
+                <?php if ($user['email']) : ?><span class="small text-body-secondary text-truncate"><?= h($user['email']) ?></span><?php endif; ?>
+                <?php if ($user['role']) : ?><span class="badge bg-primary-subtle text-primary-emphasis align-self-start mt-1"><?= h($user['role']) ?></span><?php endif; ?>
+            </span>
+        </li>
+        <?php if ($links || $logout) : ?>
+            <li><hr class="dropdown-divider"></li>
+        <?php endif; ?>
+        <?php foreach ($links as $link) : ?>
+            <?php if (!empty($link['divider'])) : ?>
+                <li><hr class="dropdown-divider"></li>
+                <?php continue; ?>
+            <?php endif; ?>
+            <li>
+                <a class="dropdown-item d-flex align-items-center gap-2" href="<?= h((string)$link['url']) ?>">
+                    <?php if ($link['icon']) : ?><i class="bi bi-<?= h($link['icon']) ?>" aria-hidden="true"></i><?php endif; ?>
+                    <?= h($link['label']) ?>
+                </a>
+            </li>
+        <?php endforeach; ?>
+        <?php if ($logout) : ?>
+            <li>
+                <?= $this->Form->postLink(
+                    '<i class="bi bi-box-arrow-right" aria-hidden="true"></i>' . h(__d('cronyx', 'Sign out')),
+                    $logout,
+                    ['class' => 'dropdown-item d-flex align-items-center gap-2 text-danger-emphasis', 'escapeTitle' => false],
+                ) ?>
+            </li>
+        <?php endif; ?>
+    </ul>
+</div>

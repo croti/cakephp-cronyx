@@ -64,6 +64,27 @@ return [
         'admin' => [],
     ],
 
+    // Admin layout.
+    'admin' => [
+        // Target of the brand link in the admin header.
+        'home' => '/',
+        // Search field in the header: null, or ['url' => …, 'placeholder' => …, 'param' => 'q'].
+        'search' => null,
+        // Signed-in user, read from the request's `identity` (Authentication plugin)
+        // or from the `cronyxUser` view variable.
+        'user' => [
+            'nameField' => 'name',
+            'emailField' => 'email',
+            'roleField' => 'role',
+            // Extra links in the user menu: [['label' => …, 'url' => …, 'icon' => …]]
+            'links' => [],
+            // Logout URL (sent as POST with CSRF token), or null to hide.
+            'logout' => null,
+        ],
+        // Thin footer line with the copyright.
+        'footer' => true,
+    ],
+
     // Frontend navbar.
     'navbar' => [
         // Call-to-action button on the right, e.g.

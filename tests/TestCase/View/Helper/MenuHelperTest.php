@@ -137,4 +137,17 @@ class MenuHelperTest extends TestCase
         $this->assertSame('primary', $items[0]['badgeVariant']);
         $this->assertNull($items[1]['badge']);
     }
+
+    public function testAnchorsAndTones(): void
+    {
+        $items = $this->helper('/', '/CakeTheme')->normalize([
+            ['label' => 'Soon', 'url' => '#', 'tone' => 'success'],
+            ['label' => 'Other', 'url' => '#x', 'tone' => 'neon'],
+        ]);
+
+        $this->assertSame('#', $items[0]['url']);
+        $this->assertFalse($items[0]['active']);
+        $this->assertSame('success', $items[0]['tone']);
+        $this->assertSame('primary', $items[1]['tone']);
+    }
 }

@@ -6,6 +6,7 @@ namespace Cronyx\Test\TestCase\View\Helper;
 use Cake\Core\Configure;
 use Cake\Http\ServerRequest;
 use Cake\I18n\I18n;
+use Cake\ORM\Entity;
 use Cake\TestSuite\TestCase;
 use Cake\View\View;
 use Cronyx\CronyxPlugin;
@@ -165,5 +166,53 @@ class ThemeHelperTest extends TestCase
 
         $this->assertStringContainsString('cronyx/vendor/bootstrap/bootstrap.bundle.min.js', $scripts);
         $this->assertStringContainsString('cronyx/js/cronyx.js', $scripts);
+    }
+
+    public function testUserIsNullWithoutData(): void
+    {
+        $this->assertNull($this->Theme->user());
+    }
+
+    public function testUserFromViewVar(): void
+    {
+        $this->view->set('cronyxUser', ['name' => 'Max Mustermann', 'email' => 'max@example.org', 'role' => 'Admin']);
+
+        $this->assertSame([
+            'name' => 'Max Mustermann',
+            'email' => 'max@example.org',
+            'role' => 'Admin',
+            'initials' => 'MM',
+        ], $this->Theme->user());
+    }
+
+    public function testUserFromIdentityUsesConfiguredFields(): void
+    {
+        Configure::write('Cronyx.admin.user.nameField', 'full_name');
+        $identity = new Entity(['full_name' => 'erika musterfrau', 'email' => 'erika@example.org']);
+        $this->makeHelper((new ServerRequest())->withAttribute('identity', $identity), 'admin');
+
+        $user = $this->Theme->user();
+        $this->assertNotNull($user);
+        $this->assertSame('erika musterfrau', $user['name']);
+        $this->assertNull($user['role']);
+        $this->assertSame('EM', $user['initials']);
+    }
+
+    public function testUserFallsBackToEmail(): void
+    {
+        $this->view->set('cronyxUser', ['email' => 'jo.doe@example.org']);
+
+        $user = $this->Theme->user();
+        $this->assertNotNull($user);
+        $this->assertSame('jo.doe@example.org', $user['name']);
+        $this->assertSame('JD', $user['initials']);
+    }
+
+    public function testInitials(): void
+    {
+        $this->assertSame('M', $this->Theme->initials('Max'));
+        $this->assertSame('ÄÖ', $this->Theme->initials('  ärger öde  '));
+        $this->assertSame('AB', $this->Theme->initials('Anna Berta Clara'));
+        $this->assertSame('?', $this->Theme->initials('   '));
     }
 }

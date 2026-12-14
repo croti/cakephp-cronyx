@@ -19,6 +19,7 @@ use Cake\View\Helper;
  *         'description' => 'All articles',  // shown in rich dropdowns, optional
  *         'badge' => 5,                     // optional counter
  *         'badgeVariant' => 'warning',      // primary|success|warning|danger|info|secondary
+ *         'tone' => 'success',              // colour of the icon tile in rich dropdowns
  *         'match' => 'prefix',              // 'prefix' (default) or 'exact'
  *         'active' => null,                 // true/false forces the state
  *         'target' => '_blank',             // optional link target
@@ -83,6 +84,7 @@ class MenuHelper extends Helper
 
             $badge = $item['badge'] ?? null;
             $variant = $item['badgeVariant'] ?? 'primary';
+            $tone = $item['tone'] ?? 'primary';
 
             $out[] = [
                 'divider' => false,
@@ -94,6 +96,7 @@ class MenuHelper extends Helper
                     : null,
                 'badge' => is_scalar($badge) && (string)$badge !== '' ? (string)$badge : null,
                 'badgeVariant' => in_array($variant, self::BADGE_VARIANTS, true) ? $variant : 'primary',
+                'tone' => in_array($tone, self::BADGE_VARIANTS, true) ? $tone : 'primary',
                 'target' => isset($item['target']) && is_string($item['target']) ? $item['target'] : null,
                 'active' => $active,
                 'children' => $children,
@@ -134,7 +137,7 @@ class MenuHelper extends Helper
     protected function href(mixed $url): ?string
     {
         if (is_string($url) && $url !== '') {
-            return $this->isExternal($url) ? $url : Router::url($url);
+            return $this->isExternal($url) || str_starts_with($url, '#') ? $url : Router::url($url);
         }
         if (is_array($url)) {
             return Router::url($url);
