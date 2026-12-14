@@ -5,9 +5,11 @@ namespace Cronyx\View\Helper;
 
 use ArrayAccess;
 use Cake\Core\Configure;
+use Cake\Event\EventInterface;
 use Cake\I18n\I18n;
 use Cake\View\Helper;
 use Cronyx\View\ColorModeResolver;
+use Cronyx\View\Widget\RichTextWidget;
 use InvalidArgumentException;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
@@ -56,6 +58,20 @@ class ThemeHelper extends Helper
     protected array $helpers = ['Html'];
 
     protected const DEFAULT_PRIMARY = '#2f6fed';
+
+    /**
+     * Extensions loaded for this page, in load order.
+     *
+     * @var array<string, true>
+     */
+    protected array $extensions = [];
+
+    /**
+     * Stylesheets already printed (by head()).
+     *
+     * @var array<string, true>
+     */
+    protected array $printedCss = [];
 
     protected const CONTAINERS = ['sm', 'md', 'lg', 'xl', 'xxl', 'fluid'];
 
@@ -202,12 +218,17 @@ class ThemeHelper extends Helper
      */
     public function head(): string
     {
-        return implode("\n", [
+        $token = $this->getView()->getRequest()->getAttribute('csrfToken');
+
+        return implode("\n", array_filter([
             '<meta name="color-scheme" content="light dark">',
+            // For scripts that post (uploads, drag and drop).
+            is_string($token) && $token !== '' ? '<meta name="csrf-token" content="' . h($token) . '">' : '',
             $this->colorModeScript(),
             $this->css(),
+            $this->extensionCss(),
             $this->styleVariables(),
-        ]);
+        ]));
     }
 
     /**
@@ -245,10 +266,190 @@ class ThemeHelper extends Helper
      */
     public function scripts(): string
     {
-        return (string)$this->Html->script([
-            'Cronyx./vendor/bootstrap/bootstrap.bundle.min.js',
-            'Cronyx.cronyx.js',
-        ], ['once' => true]);
+        return implode("\n", array_filter([
+            (string)$this->Html->script([
+                'Cronyx./vendor/bootstrap/bootstrap.bundle.min.js',
+                'Cronyx.cronyx.js',
+            ], ['once' => true]),
+            $this->extensionScripts(),
+        ]));
+    }
+
+    /**
+     * Registers the `richtext` field type with the Form helper.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\View\View> $event Event
+     * @param string $viewFile Template file
+     * @return void
+     */
+    public function beforeRender(EventInterface $event, string $viewFile): void
+    {
+        $view = $this->getView();
+        if ($view->helpers()->has('Form')) {
+            /** @var \Cake\View\Helper\FormHelper $form */
+            $form = $view->helpers()->get('Form');
+            $form->addWidget('richtext', [RichTextWidget::class, '_view']);
+        }
+    }
+
+    /**
+     * Loads extensions (and what they require) for this page, e.g.
+     * `$this->Theme->load('tomselect', 'flatpickr')` in a template.
+     *
+     * @param string ...$names Names from `Cronyx.extensions`
+     * @return $this
+     * @throws \InvalidArgumentException For an unknown extension
+     */
+    public function load(string ...$names)
+    {
+        foreach ($names as $name) {
+            if (isset($this->extensions[$name])) {
+                continue;
+            }
+            $config = $this->setting('extensions.' . $name);
+            if (!is_array($config)) {
+                throw new InvalidArgumentException(sprintf('Unknown Cronyx extension `%s`.', $name));
+            }
+            foreach ((array)($config['requires'] ?? []) as $required) {
+                $this->load((string)$required);
+            }
+            $this->extensions[$name] = true;
+        }
+
+        return $this;
+    }
+
+    /**
+     * Names of the extensions loaded for this page.
+     *
+     * @return array<string>
+     */
+    public function loaded(): array
+    {
+        return array_keys($this->extensions);
+    }
+
+    /**
+     * The editor a rich-text field uses: the requested or configured one,
+     * Quill while TinyMCE has no script configured.
+     *
+     * @param string|null $editor Requested editor
+     * @return string 'quill' or 'tinymce'
+     */
+    public function richtextEditor(?string $editor = null): string
+    {
+        $editor ??= (string)$this->setting('richtext.editor', 'quill');
+        if ($editor === 'tinymce' && (array)$this->setting('extensions.tinymce.js', []) !== []) {
+            return 'tinymce';
+        }
+
+        return 'quill';
+    }
+
+    /**
+     * Stylesheets of the loaded extensions not printed yet, plus the
+     * Cronyx adjustments for them.
+     *
+     * @return string
+     */
+    public function extensionCss(): string
+    {
+        if ($this->extensions === []) {
+            return '';
+        }
+        $files = [];
+        foreach ($this->loaded() as $name) {
+            foreach ((array)$this->setting('extensions.' . $name . '.css', []) as $file) {
+                $files[] = (string)$file;
+            }
+        }
+        $files[] = 'Cronyx.cronyx-extensions.css';
+        $files = array_values(array_filter($files, fn(string $file) => !isset($this->printedCss[$file])));
+        foreach ($files as $file) {
+            $this->printedCss[$file] = true;
+        }
+
+        return $files === [] ? '' : (string)$this->Html->css($files, ['once' => true]);
+    }
+
+    /**
+     * Scripts of the loaded extensions, their settings and the script that
+     * starts them from data attributes. Stylesheets of extensions loaded
+     * after head() are added here.
+     *
+     * @return string
+     */
+    public function extensionScripts(): string
+    {
+        if ($this->extensions === []) {
+            return '';
+        }
+        $files = [];
+        foreach ($this->loaded() as $name) {
+            foreach ((array)$this->setting('extensions.' . $name . '.js', []) as $file) {
+                $files[] = (string)$file;
+            }
+        }
+        $files[] = 'Cronyx.cronyx-extensions.js';
+        $settings = [
+            'lang' => $this->language(),
+            'richtext' => [
+                'editor' => $this->richtextEditor(),
+                // An object in JSON, also when empty.
+                'options' => (object)$this->setting('richtext.options', []),
+            ],
+            'i18n' => $this->scriptTexts(),
+        ];
+        $json = (string)json_encode($settings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+
+        return implode("\n", array_filter([
+            $this->extensionCss(),
+            '<script>window.CronyxConfig = ' . $json . ';</script>',
+            (string)$this->Html->script($files, ['once' => true]),
+        ]));
+    }
+
+    /**
+     * Texts the extension script shows, translatable in the cronyx domain.
+     *
+     * @return array<string, mixed>
+     */
+    protected function scriptTexts(): array
+    {
+        return [
+            'confirmTitle' => __d('cronyx', 'Are you sure?'),
+            'ok' => __d('cronyx', 'OK'),
+            'cancel' => __d('cronyx', 'Cancel'),
+            'copy' => __d('cronyx', 'Copy'),
+            'copied' => __d('cronyx', 'Copied'),
+            'noResults' => __d('cronyx', 'No results found'),
+            'add' => __d('cronyx', 'Add'),
+            'table' => [
+                'search' => __d('cronyx', 'Search:'),
+                'lengthMenu' => __d('cronyx', '_MENU_ per page'),
+                'info' => __d('cronyx', '_START_ to _END_ of _TOTAL_ entries'),
+                'infoEmpty' => __d('cronyx', 'No entries'),
+                'infoFiltered' => __d('cronyx', '(filtered from _MAX_ entries)'),
+                'zeroRecords' => __d('cronyx', 'No matching entries found'),
+                'emptyTable' => __d('cronyx', 'No data available'),
+                'paginate' => [
+                    'first' => __d('cronyx', 'First'),
+                    'previous' => __d('cronyx', 'Previous'),
+                    'next' => __d('cronyx', 'Next'),
+                    'last' => __d('cronyx', 'Last'),
+                ],
+            ],
+            'upload' => [
+                'dictDefaultMessage' => __d('cronyx', 'Drop files here or click to upload'),
+                'dictFallbackMessage' => __d('cronyx', 'Your browser does not support drag and drop uploads.'),
+                'dictFileTooBig' => __d('cronyx', 'The file is too big ({{filesize}} MB, at most {{maxFilesize}} MB).'),
+                'dictInvalidFileType' => __d('cronyx', 'Files of this type are not allowed.'),
+                'dictResponseError' => __d('cronyx', 'The upload failed (error {{statusCode}}).'),
+                'dictCancelUpload' => __d('cronyx', 'Cancel upload'),
+                'dictRemoveFile' => __d('cronyx', 'Remove'),
+                'dictMaxFilesExceeded' => __d('cronyx', 'No more files can be added.'),
+            ],
+        ];
     }
 
     /**

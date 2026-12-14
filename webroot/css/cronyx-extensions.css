@@ -1,0 +1,427 @@
+/*!
+ * Cronyx extensions (MIT): the bundled libraries in the theme's colours,
+ * light and dark, through Bootstrap's CSS variables.
+ */
+
+/* ------------------------------------------------------------ DataTables */
+div.dt-container {
+  --dt-row-selected: var(--cronyx-primary-rgb, 47, 111, 237);
+}
+
+div.dt-container .dt-search input,
+div.dt-container .dt-length select {
+  background-color: var(--bs-body-bg);
+}
+
+div.dt-container .dt-paging .pagination {
+  margin-bottom: 0;
+}
+
+table.dataTable thead > tr > th.dt-orderable-asc:hover,
+table.dataTable thead > tr > th.dt-orderable-desc:hover {
+  outline: none;
+  color: var(--bs-emphasis-color);
+}
+
+/* ------------------------------------------------------------ Tom Select */
+.ts-wrapper .ts-control,
+.ts-wrapper.single.input-active .ts-control,
+.ts-dropdown {
+  background-color: var(--cronyx-input-bg, var(--bs-body-bg));
+  color: var(--bs-body-color);
+  border-color: var(--bs-border-color);
+}
+
+.ts-wrapper .ts-control input {
+  color: var(--bs-body-color);
+}
+
+.ts-wrapper .ts-control input::placeholder {
+  color: var(--bs-secondary-color);
+}
+
+.ts-dropdown .active {
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+}
+
+.ts-dropdown .option,
+.ts-dropdown .no-results,
+.ts-dropdown .create {
+  padding: .4rem .75rem;
+}
+
+.ts-dropdown .optgroup-header {
+  background-color: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.ts-wrapper.multi .ts-control > div {
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  border: 0;
+  border-radius: calc(var(--bs-border-radius) - 2px);
+}
+
+.ts-wrapper.focus .ts-control {
+  border-color: var(--bs-primary-border-subtle);
+  box-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .25);
+}
+
+/* ------------------------------------------------------------- Flatpickr */
+.flatpickr-calendar {
+  background: var(--cronyx-surface, var(--bs-body-bg));
+  color: var(--bs-body-color);
+  border: 1px solid var(--bs-border-color);
+  box-shadow: var(--bs-box-shadow);
+}
+
+.flatpickr-calendar.arrowTop::before,
+.flatpickr-calendar.arrowTop::after {
+  border-bottom-color: var(--bs-border-color);
+}
+
+.flatpickr-calendar.arrowBottom::before,
+.flatpickr-calendar.arrowBottom::after {
+  border-top-color: var(--bs-border-color);
+}
+
+.flatpickr-months .flatpickr-month,
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year,
+span.flatpickr-weekday,
+.flatpickr-time input,
+.flatpickr-time .flatpickr-am-pm,
+.flatpickr-time .flatpickr-time-separator {
+  color: var(--bs-body-color);
+  fill: var(--bs-body-color);
+  background: transparent;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months option {
+  background: var(--bs-body-bg);
+}
+
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+  color: var(--bs-body-color);
+  fill: var(--bs-body-color);
+}
+
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg {
+  fill: var(--bs-primary);
+}
+
+.flatpickr-day {
+  color: var(--bs-body-color);
+}
+
+.flatpickr-day:hover,
+.flatpickr-day:focus,
+.flatpickr-day.inRange {
+  background: var(--bs-tertiary-bg);
+  border-color: var(--bs-tertiary-bg);
+  box-shadow: none;
+}
+
+.flatpickr-day.today {
+  border-color: var(--bs-primary);
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange,
+.flatpickr-day.selected:hover {
+  background: var(--bs-primary);
+  border-color: var(--bs-primary);
+  color: #fff;
+}
+
+.flatpickr-day.prevMonthDay,
+.flatpickr-day.nextMonthDay,
+.flatpickr-day.flatpickr-disabled {
+  color: var(--bs-secondary-color);
+  opacity: .6;
+}
+
+.flatpickr-time {
+  border-top-color: var(--bs-border-color) !important;
+}
+
+.flatpickr-time input:hover,
+.flatpickr-time input:focus,
+.flatpickr-time .flatpickr-am-pm:hover {
+  background: var(--bs-tertiary-bg);
+}
+
+.numInputWrapper span.arrowUp::after {
+  border-bottom-color: var(--bs-body-color);
+}
+
+.numInputWrapper span.arrowDown::after {
+  border-top-color: var(--bs-body-color);
+}
+
+/* The visible field flatpickr adds keeps the form-control look. */
+input.flatpickr-input[readonly] {
+  background-color: var(--cronyx-input-bg, var(--bs-body-bg));
+}
+
+/* ----------------------------------------------------------- SweetAlert2 */
+.cronyx-swal.swal2-popup {
+  background: var(--cronyx-surface, var(--bs-body-bg));
+  color: var(--bs-body-color);
+  border: 1px solid var(--bs-border-color);
+  border-radius: calc(var(--bs-border-radius) * 2);
+  font-family: inherit;
+}
+
+.cronyx-swal .swal2-title {
+  color: var(--bs-emphasis-color);
+  font-size: 1.25rem;
+}
+
+.cronyx-swal .swal2-html-container {
+  color: var(--bs-secondary-color);
+  font-size: .9375rem;
+}
+
+.cronyx-swal.swal2-toast {
+  box-shadow: var(--bs-box-shadow);
+}
+
+.cronyx-swal .swal2-actions {
+  gap: .5rem;
+}
+
+div:where(.swal2-container).swal2-backdrop-show {
+  background: rgba(0, 0, 0, .55);
+}
+
+/* -------------------------------------------------------------- Dropzone */
+.dropzone {
+  min-height: 9rem;
+  padding: 1.5rem;
+  border: 2px dashed var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+
+.dropzone:hover,
+.dropzone.dz-drag-hover {
+  border-color: var(--bs-primary);
+  background: var(--bs-primary-bg-subtle);
+}
+
+.dropzone .dz-message {
+  margin: 2rem 0;
+  text-align: center;
+}
+
+.dropzone .dz-message .dz-button {
+  color: inherit;
+  font: inherit;
+}
+
+.dropzone .dz-preview .dz-image {
+  border-radius: var(--bs-border-radius);
+}
+
+/* ----------------------------------------------------------------- Quill */
+.cronyx-richtext {
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: var(--cronyx-input-bg, var(--bs-body-bg));
+}
+
+.cronyx-richtext.is-invalid {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+.cronyx-richtext:focus-within {
+  border-color: var(--bs-primary-border-subtle);
+  box-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .25);
+}
+
+.cronyx-richtext .ql-toolbar.ql-snow,
+.cronyx-richtext .ql-container.ql-snow {
+  border: 0;
+  font-family: inherit;
+}
+
+.cronyx-richtext .ql-toolbar.ql-snow {
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.cronyx-richtext .ql-container {
+  font-size: 1rem;
+}
+
+.cronyx-richtext .ql-editor {
+  min-height: 12rem;
+  color: var(--bs-body-color);
+}
+
+.cronyx-richtext .ql-editor.ql-blank::before {
+  color: var(--bs-secondary-color);
+  font-style: normal;
+}
+
+.cronyx-richtext .ql-snow .ql-stroke {
+  stroke: var(--bs-body-color);
+}
+
+.cronyx-richtext .ql-snow .ql-fill {
+  fill: var(--bs-body-color);
+}
+
+.cronyx-richtext .ql-snow .ql-picker {
+  color: var(--bs-body-color);
+}
+
+.cronyx-richtext .ql-snow .ql-picker-options {
+  background: var(--bs-body-bg);
+  border-color: var(--bs-border-color) !important;
+}
+
+.cronyx-richtext .ql-snow button:hover .ql-stroke,
+.cronyx-richtext .ql-snow button.ql-active .ql-stroke,
+.cronyx-richtext .ql-snow .ql-picker-label:hover .ql-stroke {
+  stroke: var(--bs-primary);
+}
+
+.cronyx-richtext .ql-snow button:hover .ql-fill,
+.cronyx-richtext .ql-snow button.ql-active .ql-fill {
+  fill: var(--bs-primary);
+}
+
+.cronyx-richtext .ql-snow .ql-picker-label:hover,
+.cronyx-richtext .ql-snow .ql-picker-item:hover,
+.cronyx-richtext .ql-snow .ql-picker-item.ql-selected {
+  color: var(--bs-primary);
+}
+
+.cronyx-richtext .ql-snow .ql-tooltip {
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border-color: var(--bs-border-color);
+  box-shadow: var(--bs-box-shadow);
+  z-index: 5;
+}
+
+.cronyx-richtext .ql-snow .ql-tooltip input[type="text"] {
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border-color: var(--bs-border-color);
+}
+
+.cronyx-richtext .ql-snow .ql-editor pre.ql-syntax,
+.cronyx-richtext .ql-snow .ql-editor .ql-code-block-container {
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+/* -------------------------------------------- Code (highlight.js) + copy */
+.cronyx-code {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.cronyx-code pre {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-tertiary-bg);
+  font-size: .875rem;
+  line-height: 1.6;
+}
+
+.cronyx-code pre code.hljs {
+  padding: 0;
+  background: transparent;
+}
+
+.cronyx-code pre.cronyx-code-numbered {
+  display: flex;
+  gap: 1rem;
+}
+
+.cronyx-code-lines {
+  flex: 0 0 auto;
+  padding-right: .75rem;
+  border-right: 1px solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+  opacity: .7;
+}
+
+.cronyx-code-copy {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  --bs-btn-padding-y: .125rem;
+  --bs-btn-padding-x: .5rem;
+  --bs-btn-font-size: .75rem;
+  --bs-btn-color: var(--bs-secondary-color);
+  --bs-btn-bg: var(--bs-body-bg);
+  --bs-btn-border-color: var(--bs-border-color);
+  --bs-btn-hover-color: var(--bs-emphasis-color);
+  --bs-btn-hover-bg: var(--bs-body-bg);
+  --bs-btn-hover-border-color: var(--bs-primary-border-subtle);
+  opacity: 0;
+  transition: opacity .15s;
+}
+
+.cronyx-code:hover .cronyx-code-copy,
+.cronyx-code-copy:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .cronyx-code-copy {
+    opacity: 1;
+  }
+}
+
+/* Token colours, light (GitHub-like) */
+.hljs { color: #1f2328; }
+.hljs-comment, .hljs-quote { color: #6e7781; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-type, .hljs-meta .hljs-keyword, .hljs-doctag { color: #cf222e; }
+.hljs-string, .hljs-regexp, .hljs-meta .hljs-string, .hljs-addition { color: #0a3069; }
+.hljs-number, .hljs-literal, .hljs-variable, .hljs-template-variable, .hljs-attr, .hljs-attribute { color: #0550ae; }
+.hljs-title, .hljs-title.class_, .hljs-title.function_, .hljs-section { color: #8250df; }
+.hljs-built_in, .hljs-symbol, .hljs-name, .hljs-selector-id, .hljs-selector-class { color: #953800; }
+.hljs-tag, .hljs-meta, .hljs-subst, .hljs-params { color: inherit; }
+.hljs-deletion { color: #82071e; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 600; }
+
+/* Token colours, dark */
+[data-bs-theme="dark"] .hljs { color: #e6edf3; }
+[data-bs-theme="dark"] .hljs-comment, [data-bs-theme="dark"] .hljs-quote { color: #8b949e; }
+[data-bs-theme="dark"] .hljs-keyword, [data-bs-theme="dark"] .hljs-selector-tag, [data-bs-theme="dark"] .hljs-type,
+[data-bs-theme="dark"] .hljs-meta .hljs-keyword, [data-bs-theme="dark"] .hljs-doctag { color: #ff7b72; }
+[data-bs-theme="dark"] .hljs-string, [data-bs-theme="dark"] .hljs-regexp, [data-bs-theme="dark"] .hljs-meta .hljs-string,
+[data-bs-theme="dark"] .hljs-addition { color: #a5d6ff; }
+[data-bs-theme="dark"] .hljs-number, [data-bs-theme="dark"] .hljs-literal, [data-bs-theme="dark"] .hljs-variable,
+[data-bs-theme="dark"] .hljs-template-variable, [data-bs-theme="dark"] .hljs-attr,
+[data-bs-theme="dark"] .hljs-attribute { color: #79c0ff; }
+[data-bs-theme="dark"] .hljs-title, [data-bs-theme="dark"] .hljs-title.class_, [data-bs-theme="dark"] .hljs-title.function_,
+[data-bs-theme="dark"] .hljs-section { color: #d2a8ff; }
+[data-bs-theme="dark"] .hljs-built_in, [data-bs-theme="dark"] .hljs-symbol, [data-bs-theme="dark"] .hljs-name,
+[data-bs-theme="dark"] .hljs-selector-id, [data-bs-theme="dark"] .hljs-selector-class { color: #ffa657; }
+[data-bs-theme="dark"] .hljs-deletion { color: #ffdcd7; }

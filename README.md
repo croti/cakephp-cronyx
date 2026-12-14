@@ -80,6 +80,60 @@ Another plugin can supply the menus instead, through `Cronyx.menuProvider`: a ca
 'menuProvider' => new \Croute\Integration\CronyxMenuProvider(['frontend' => 'main', 'admin' => 'admin']),
 ```
 
+## Extensions
+
+JavaScript libraries are bundled but only loaded on the pages that ask for them. Load them in a template; data attributes start them, no page script needed:
+
+```php
+$this->Theme->load('datatables', 'tomselect', 'flatpickr');
+```
+
+| Extension | Library | Start with |
+|---|---|---|
+| `datatables` | DataTables 3 (no jQuery) | `<table data-cronyx-table>` |
+| `tomselect` | Tom Select 2 | `'data-cronyx-select' => true` on a select (`'{"create": true}'` for new entries) |
+| `flatpickr` | Flatpickr 4 | `'data-cronyx-date' => true` or `'datetime'` on a text input |
+| `chartjs` | Chart.js 4 | `<canvas data-cronyx-chart='{"type": "line", "data": …}'>`; theme colours where none are set |
+| `sweetalert2` | SweetAlert2 11 | replaces the browser dialog of CakePHP's `confirm` option; `Cronyx.confirm()`, `Cronyx.alert()`, `Cronyx.toast()` |
+| `dropzone` | Dropzone 6 | `<div data-cronyx-upload data-url="/upload">` (CSRF token sent as header) |
+| `quill` | Quill 2 | rich-text fields, see below |
+| `tinymce` | TinyMCE (not bundled) | rich-text fields, see below |
+| `highlightjs` | highlight.js 11 | every `<pre><code class="language-php">`, copy button; `<pre data-line-numbers>` |
+
+A non-empty attribute value is read as JSON options for the library. For content added later call `Cronyx.init(element)`. All libraries follow the light and dark mode.
+
+Own extensions are added to the configuration the same way:
+
+```php
+'Cronyx' => [
+    'extensions' => [
+        'maps' => ['css' => ['maps.css'], 'js' => ['maps.js'], 'requires' => ['sweetalert2']],
+    ],
+],
+```
+
+### Rich-text fields
+
+```php
+echo $this->Form->control('body', ['type' => 'richtext']);
+echo $this->Form->control('body', ['type' => 'richtext', 'editor' => 'tinymce']);
+```
+
+The field stays a textarea holding HTML, so the form works as usual. The editor is `Cronyx.richtext.editor` (`quill` by default) or the field's `editor`. Sanitise the HTML before you output it again (e.g. with HTML Purifier).
+
+TinyMCE is GPL-licensed and therefore not bundled. To use it, install it (`composer require tinymce/tinymce`), copy its folder to `webroot/js/tinymce` and set its script:
+
+```php
+'Cronyx' => [
+    'extensions' => ['tinymce' => ['js' => ['/js/tinymce/tinymce.min.js']]],
+    'richtext' => ['editor' => 'tinymce'],
+],
+```
+
+Without that script, fields fall back to Quill.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Bundled third-party assets keep their own licenses.
+
+Bundled third-party code, each under its own license (files in `webroot/vendor/`): Bootstrap and Bootstrap Icons (MIT), Inter (OFL 1.1), DataTables (MIT), Tom Select (Apache 2.0), Flatpickr (MIT), Chart.js (MIT), SweetAlert2 (MIT), Dropzone (MIT), Quill (BSD-3-Clause), highlight.js (BSD-3-Clause).

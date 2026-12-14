@@ -114,4 +114,56 @@ return [
         // Bottom bar text; null renders "© <year> <name>".
         'copyright' => null,
     ],
+
+    // JavaScript extensions, loaded per page with $this->Theme->load('name')
+    // and started by data attributes (see README). Add your own entries the
+    // same way: 'css' and 'js' are asset paths, 'requires' other extensions.
+    'extensions' => [
+        'datatables' => [
+            'css' => ['Cronyx./vendor/datatables/dataTables.bootstrap5.min.css'],
+            'js' => [
+                'Cronyx./vendor/datatables/dataTables.min.js',
+                'Cronyx./vendor/datatables/dataTables.bootstrap5.min.js',
+            ],
+        ],
+        'tomselect' => [
+            'css' => ['Cronyx./vendor/tom-select/tom-select.bootstrap5.min.css'],
+            'js' => ['Cronyx./vendor/tom-select/tom-select.complete.min.js'],
+        ],
+        'flatpickr' => [
+            'css' => ['Cronyx./vendor/flatpickr/flatpickr.min.css'],
+            'js' => ['Cronyx./vendor/flatpickr/flatpickr.min.js', 'Cronyx./vendor/flatpickr/l10n/de.js'],
+        ],
+        'chartjs' => [
+            'js' => ['Cronyx./vendor/chartjs/chart.umd.min.js'],
+        ],
+        'sweetalert2' => [
+            'css' => ['Cronyx./vendor/sweetalert2/sweetalert2.min.css'],
+            'js' => ['Cronyx./vendor/sweetalert2/sweetalert2.min.js'],
+        ],
+        'dropzone' => [
+            'css' => ['Cronyx./vendor/dropzone/dropzone.css'],
+            'js' => ['Cronyx./vendor/dropzone/dropzone-min.js'],
+        ],
+        'quill' => [
+            'css' => ['Cronyx./vendor/quill/quill.snow.css'],
+            'js' => ['Cronyx./vendor/quill/quill.js'],
+        ],
+        // TinyMCE is GPL and not bundled: set 'js' to its tinymce.min.js
+        // (e.g. copied from vendor/tinymce/tinymce to webroot/js/tinymce).
+        'tinymce' => [
+            'js' => [],
+        ],
+        'highlightjs' => [
+            'js' => ['Cronyx./vendor/highlightjs/highlight.min.js'],
+        ],
+    ],
+
+    // Rich-text fields ($this->Form->control('body', ['type' => 'richtext'])).
+    'richtext' => [
+        // 'quill' or 'tinymce'; falls back to Quill while TinyMCE has no 'js'.
+        'editor' => 'quill',
+        // Extra options for the editor, e.g. ['toolbar' => …] for TinyMCE.
+        'options' => [],
+    ],
 ];
