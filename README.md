@@ -13,7 +13,7 @@ Dark, elegant Bootstrap 5 theme for CakePHP 5, with a frontend layout and an adm
 ## Installation
 
 ```bash
-composer require vendor-name/cakephp-cronyx
+composer require croti/cakephp-cronyx
 bin/cake plugin load Cronyx
 bin/cake plugin load BootstrapUI
 ```

@@ -1,5 +1,5 @@
 {
-    "name": "vendor-name/cakephp-cronyx",
+    "name": "croti/cakephp-cronyx",
     "description": "Cronyx: dark, elegant Bootstrap 5 theme for CakePHP 5 (frontend and admin layouts)",
     "type": "cakephp-plugin",
     "keywords": ["cakephp", "theme", "bootstrap", "bootstrap5", "admin", "dark-mode"],
