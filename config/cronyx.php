@@ -25,6 +25,9 @@ return [
     // treated as the frontend. A view can force the area with
     // `$this->set('cronyxArea', 'admin')`.
     'adminLayouts' => ['admin', 'login'],
+    // Routing prefixes of the admin area. Pages with another layout (error
+    // pages, for example) still get the admin look and colour mode there.
+    'adminPrefixes' => ['Admin'],
 
     // Colour mode per area: 'light', 'dark' or 'auto' (follows the OS).
     'colorMode' => [

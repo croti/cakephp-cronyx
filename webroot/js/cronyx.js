@@ -2,6 +2,7 @@
  * Cronyx theme for CakePHP 5 (MIT)
  * Colour mode switching. The initial mode is set server-side and by the
  * inline script in <head>; this file handles the switch and 'auto' updates.
+ * Also: back links (data-cronyx-back).
  *
  * Markup: any element with data-cronyx-mode-set="light|dark|auto", e.g.
  *   <button type="button" data-cronyx-mode-set="dark">Dark</button>
@@ -64,6 +65,17 @@
         }
         event.preventDefault();
         apply(trigger.getAttribute('data-cronyx-mode-set'), true);
+    });
+
+    // Links with data-cronyx-back go back in the history when there is one
+    // and otherwise follow their href (e.g. on error pages).
+    document.addEventListener('click', function (event) {
+        var link = event.target.closest('[data-cronyx-back]');
+        if (!link || window.history.length < 2 || !document.referrer) {
+            return;
+        }
+        event.preventDefault();
+        window.history.back();
     });
 
     media.addEventListener('change', function () {

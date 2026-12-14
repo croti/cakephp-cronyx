@@ -11,6 +11,7 @@ use Cake\TestSuite\TestCase;
 use Cake\View\View;
 use Cronyx\CronyxPlugin;
 use Cronyx\View\Helper\ThemeHelper;
+use InvalidArgumentException;
 
 class ThemeHelperTest extends TestCase
 {
@@ -214,5 +215,84 @@ class ThemeHelperTest extends TestCase
         $this->assertSame('ÄÖ', $this->Theme->initials('  ärger öde  '));
         $this->assertSame('AB', $this->Theme->initials('Anna Berta Clara'));
         $this->assertSame('?', $this->Theme->initials('   '));
+    }
+
+    public function testAreaFollowsAdminPrefix(): void
+    {
+        $this->makeHelper((new ServerRequest())->withParam('prefix', 'Admin'), 'error');
+        $this->assertSame('admin', $this->Theme->area());
+
+        $this->makeHelper((new ServerRequest())->withParam('prefix', 'Api'), 'error');
+        $this->assertSame('frontend', $this->Theme->area());
+
+        Configure::write('Cronyx.adminPrefixes', ['Api']);
+        $this->assertSame('admin', $this->Theme->area());
+    }
+
+    public function testBadge(): void
+    {
+        $this->assertSame(
+            '<span class="badge bg-success-subtle text-success-emphasis">Live</span>',
+            $this->Theme->badge('Live', 'success'),
+        );
+        $this->assertSame(
+            '<span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill x">'
+            . '<i class="bi bi-star me-1" aria-hidden="true"></i>&lt;b&gt;</span>',
+            $this->Theme->badge('<b>', 'nonsense', ['pill' => true, 'icon' => 'star', 'class' => 'x']),
+        );
+    }
+
+    public function testTone(): void
+    {
+        $this->assertSame('danger', $this->Theme->tone('danger'));
+        $this->assertSame('primary', $this->Theme->tone('red'));
+        $this->assertSame('info', $this->Theme->tone(null, 'info'));
+    }
+
+    public function testComponentRendersStatCard(): void
+    {
+        $theme = $this->view->loadHelper('Cronyx.Theme');
+        $html = $theme->component('stat_card', [
+            'label' => 'Orders', 'value' => '1,284', 'icon' => 'cart', 'tone' => 'success',
+            'trend' => '-4 %', 'progress' => 140,
+        ]);
+
+        $this->assertStringContainsString('cronyx-stat-value">1,284<', $html);
+        $this->assertStringContainsString('bi-cart', $html);
+        $this->assertStringContainsString('bi-arrow-down-right', $html);
+        $this->assertStringContainsString('text-danger', $html);
+        $this->assertStringContainsString('width: 100%', $html);
+    }
+
+    public function testComponentIgnoresViewVariables(): void
+    {
+        $theme = $this->view->loadHelper('Cronyx.Theme');
+        $this->view->set(['subtitle' => 'LEAKED', 'url' => '/leaked']);
+
+        $card = $theme->component('card', ['title' => 'Box', 'body' => '<p>x</p>']);
+        $this->assertStringNotContainsString('LEAKED', $card);
+        $this->assertStringContainsString('<div class="card-body"><p>x</p></div>', $card);
+
+        $stat = $theme->component('stat_card', ['label' => 'A', 'value' => 1]);
+        $this->assertStringNotContainsString('leaked', $stat);
+    }
+
+    public function testComponentEscapesText(): void
+    {
+        $theme = $this->view->loadHelper('Cronyx.Theme');
+        $html = $theme->component('empty_state', [
+            'title' => '<script>',
+            'action' => ['label' => 'New', 'url' => '/posts/add'],
+        ]);
+
+        $this->assertStringContainsString('&lt;script&gt;', $html);
+        $this->assertStringContainsString('href="/posts/add"', $html);
+        $this->assertStringContainsString('bi-inbox', $html);
+    }
+
+    public function testUnknownComponent(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->Theme->component('nope');
     }
 }

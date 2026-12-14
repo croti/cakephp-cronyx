@@ -45,6 +45,31 @@ $this->viewBuilder()->setTheme('Cronyx');
 $this->viewBuilder()->setLayout('admin');
 ```
 
+## Layouts
+
+| Layout | Use |
+|---|---|
+| `default` | Frontend: navbar, content, footer |
+| `admin` | Admin area: header menu, toolbar (title, breadcrumbs, `actions` block) |
+| `login` | Centred card for sign-in and password forms |
+| `error` | Error pages (`templates/Error/error400.php`, `error500.php`); in debug mode CakePHP's developer page is shown |
+
+Pages below a routing prefix in `Cronyx.adminPrefixes` (default `Admin`) belong to the admin area.
+
+## Components
+
+Render components with `$this->Theme->component()`; text is escaped, keys ending in HTML (`body`, `actions`, `footer`) are not.
+
+```php
+echo $this->Theme->component('stat_card', ['label' => 'Orders', 'value' => '1,284', 'icon' => 'cart', 'trend' => '+12 %']);
+echo $this->Theme->component('card', ['title' => 'Latest posts', 'body' => $this->fetch('table'), 'flush' => true]);
+echo $this->Theme->component('empty_state', ['title' => 'No posts yet', 'action' => ['label' => 'New post', 'url' => ['action' => 'add']]]);
+echo $this->Theme->component('page_header', ['title' => 'About us', 'lead' => 'Who we are.']);
+echo $this->Theme->badge('Published', 'success');
+```
+
+The options of each component are documented at the top of its element in `templates/element/components/`.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Bundled third-party assets keep their own licenses.

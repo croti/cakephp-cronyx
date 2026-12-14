@@ -8,6 +8,7 @@ use Cake\Core\Configure;
 use Cake\I18n\I18n;
 use Cake\View\Helper;
 use Cronyx\View\ColorModeResolver;
+use InvalidArgumentException;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
@@ -27,6 +28,27 @@ class ThemeHelper extends Helper
 {
     public const AREA_FRONTEND = 'frontend';
     public const AREA_ADMIN = 'admin';
+
+    /**
+     * Bootstrap theme colours accepted as `tone`.
+     *
+     * @var array<string>
+     */
+    public const TONES = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'];
+
+    /**
+     * Components and the keys they accept (see templates/element/components).
+     *
+     * @var array<string, array<string>>
+     */
+    public const COMPONENTS = [
+        'card' => ['title', 'subtitle', 'icon', 'tone', 'actions', 'body', 'footer', 'flush', 'class', 'id'],
+        'empty_state' => ['icon', 'title', 'text', 'action', 'actions', 'tone', 'compact', 'class'],
+        'page_header' => ['eyebrow', 'title', 'lead', 'actions', 'class'],
+        'stat_card' => [
+            'label', 'value', 'icon', 'tone', 'trend', 'trendUp', 'trendGood', 'hint', 'progress', 'url', 'class',
+        ],
+    ];
 
     /**
      * @var array<array-key, array<string, mixed>|string>
@@ -64,10 +86,75 @@ class ThemeHelper extends Helper
         }
 
         $adminLayouts = (array)$this->setting('adminLayouts', ['admin', 'login']);
+        if (in_array($this->getView()->getLayout(), $adminLayouts, true)) {
+            return self::AREA_ADMIN;
+        }
 
-        return in_array($this->getView()->getLayout(), $adminLayouts, true)
+        $prefix = $this->getView()->getRequest()->getParam('prefix');
+        $adminPrefixes = (array)$this->setting('adminPrefixes', ['Admin']);
+
+        return is_string($prefix) && in_array($prefix, $adminPrefixes, true)
             ? self::AREA_ADMIN
             : self::AREA_FRONTEND;
+    }
+
+    /**
+     * Render a component element, e.g. `component('stat_card', ['label' => 'Orders'])`.
+     *
+     * Every key the component knows is passed (missing ones as null), so
+     * view variables of the same name never leak into the component.
+     *
+     * @param string $name Component name, a key of self::COMPONENTS
+     * @param array<string, mixed> $data Component options
+     * @return string
+     * @throws \InvalidArgumentException For an unknown component
+     */
+    public function component(string $name, array $data = []): string
+    {
+        if (!isset(self::COMPONENTS[$name])) {
+            throw new InvalidArgumentException(sprintf('Unknown Cronyx component `%s`.', $name));
+        }
+        $data += array_fill_keys(self::COMPONENTS[$name], null);
+
+        return $this->getView()->element('Cronyx.components/' . $name, $data);
+    }
+
+    /**
+     * A tinted badge, e.g. for a status column.
+     *
+     * @param string $label Text, escaped
+     * @param string $tone Bootstrap colour: primary, success, warning, danger, info, secondary, ...
+     * @param array<string, mixed> $options `icon` (Bootstrap Icons name), `pill` (bool), `class`
+     * @return string
+     */
+    public function badge(string $label, string $tone = 'secondary', array $options = []): string
+    {
+        $tone = $this->tone($tone, 'secondary');
+        $class = 'badge bg-' . $tone . '-subtle text-' . $tone . '-emphasis';
+        if (!empty($options['pill'])) {
+            $class .= ' rounded-pill';
+        }
+        if (isset($options['class']) && is_string($options['class'])) {
+            $class .= ' ' . $options['class'];
+        }
+        $icon = '';
+        if (isset($options['icon']) && is_string($options['icon']) && $options['icon'] !== '') {
+            $icon = '<i class="bi bi-' . h($options['icon']) . ' me-1" aria-hidden="true"></i>';
+        }
+
+        return '<span class="' . h($class) . '">' . $icon . h($label) . '</span>';
+    }
+
+    /**
+     * Normalise a tone name to one of the Bootstrap theme colours.
+     *
+     * @param mixed $tone Tone
+     * @param string $fallback Fallback tone
+     * @return string
+     */
+    public function tone(mixed $tone, string $fallback = 'primary'): string
+    {
+        return is_string($tone) && in_array($tone, self::TONES, true) ? $tone : $fallback;
     }
 
     /**
