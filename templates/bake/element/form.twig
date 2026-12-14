@@ -26,6 +26,9 @@ $this->Theme->load('sweetalert2');
 {% endif %}
 <button type="submit" form="{{ singularVar|dasherize }}-form" class="btn btn-primary"><?= {{ t|raw }}'Save') ?></button>
 <?php $this->end(); ?>
+<?php if ($this->Theme->area() !== 'admin') : ?>
+<?= $this->Theme->component('page_header', ['actions' => $this->fetch('actions')]) ?>
+<?php endif; ?>
 
 <div class="card">
     <div class="card-body">

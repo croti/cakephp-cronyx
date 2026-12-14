@@ -1,5 +1,6 @@
 {#
- Cronyx bake template: list of records for the admin layout.
+ Cronyx bake template: list of records, made for the admin layout; in the
+ frontend layout the title and buttons appear in a page header instead.
  Use: bin/cake bake template Posts --theme Cronyx --prefix Admin
 #}
 {% set t = useDomain ? "__d('" ~ plugin ~ "', " : '__(' %}
@@ -20,6 +21,9 @@ $this->Theme->load('sweetalert2');
     ['class' => 'btn btn-primary', 'escape' => false]
 ) ?>
 <?php $this->end(); ?>
+<?php if ($this->Theme->area() !== 'admin') : ?>
+<?= $this->Theme->component('page_header', ['actions' => $this->fetch('actions')]) ?>
+<?php endif; ?>
 
 <?php if (count(${{ pluralVar }}) === 0) : ?>
     <div class="card">
