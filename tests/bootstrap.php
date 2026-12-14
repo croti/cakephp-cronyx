@@ -2,13 +2,20 @@
 declare(strict_types=1);
 
 /**
- * Test suite bootstrap for Cronyx.
+ * Test bootstrap for Cronyx.
  *
- * This function is used to find the location of CakePHP whether CakePHP
- * has been installed as a dependency of the plugin, or the plugin is itself
- * installed as a dependency of an application.
+ * Works standalone (vendor/ inside the plugin, as in CI) and when the plugin
+ * lives inside an application (vendor/ further up). It never loads the host
+ * application's bootstrap, so the tests only see Cronyx's own setup.
  */
-$findRoot = function ($root) {
+
+use Cake\Cache\Cache;
+use Cake\Core\Configure;
+use Cake\Core\Plugin;
+use Cake\Routing\Router;
+use Cronyx\CronyxPlugin;
+
+$findRoot = function (string $root): string {
     do {
         $lastRoot = $root;
         $root = dirname($root);
@@ -17,24 +24,65 @@ $findRoot = function ($root) {
         }
     } while ($root !== $lastRoot);
 
-    throw new Exception('Cannot find the root of the application, unable to run tests');
+    throw new RuntimeException('Cannot find vendor/cakephp/cakephp, run composer install first.');
 };
-$root = $findRoot(__FILE__);
+$vendorRoot = $findRoot(__FILE__);
 unset($findRoot);
 
-chdir($root);
+require_once $vendorRoot . '/vendor/autoload.php';
 
-require_once $root . '/vendor/autoload.php';
+$pluginRoot = dirname(__DIR__);
+$tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cronyx-tests' . DIRECTORY_SEPARATOR;
 
-/**
- * Define fallback values for required constants and configuration.
- * To customize constants and configuration remove this require
- * and define the data required by your plugin here.
- */
-require_once $root . '/vendor/cakephp/cakephp/tests/bootstrap.php';
+define('DS', DIRECTORY_SEPARATOR);
+define('ROOT', $pluginRoot);
+define('APP_DIR', 'TestApp');
+define('APP', ROOT . DS . 'tests' . DS . 'TestApp' . DS);
+define('WWW_ROOT', ROOT . DS . 'webroot' . DS);
+define('CONFIG', ROOT . DS . 'tests' . DS . 'config' . DS);
+define('TMP', $tmp);
+define('LOGS', $tmp . 'logs' . DS);
+define('CACHE', $tmp . 'cache' . DS);
+define('CAKE_CORE_INCLUDE_PATH', $vendorRoot . DS . 'vendor' . DS . 'cakephp' . DS . 'cakephp');
+define('CORE_PATH', CAKE_CORE_INCLUDE_PATH . DS);
+define('CAKE', CORE_PATH . 'src' . DS);
 
-if (file_exists($root . '/config/bootstrap.php')) {
-    require $root . '/config/bootstrap.php';
-
-    return;
+foreach ([TMP, LOGS, CACHE] as $dir) {
+    if (!is_dir($dir)) {
+        mkdir($dir, 0777, true);
+    }
 }
+
+require_once CORE_PATH . 'config' . DS . 'bootstrap.php';
+
+date_default_timezone_set('UTC');
+mb_internal_encoding('UTF-8');
+
+Configure::write('debug', true);
+Configure::write('App', [
+    'namespace' => 'TestApp',
+    'encoding' => 'UTF-8',
+    'defaultLocale' => 'en_US',
+    'base' => false,
+    'baseUrl' => false,
+    'dir' => APP_DIR,
+    'webroot' => 'webroot',
+    'wwwRoot' => WWW_ROOT,
+    'fullBaseUrl' => 'http://localhost',
+    'imageBaseUrl' => 'img/',
+    'jsBaseUrl' => 'js/',
+    'cssBaseUrl' => 'css/',
+    'paths' => [
+        'plugins' => [ROOT . DS . 'tests' . DS . 'plugins' . DS],
+        'templates' => [ROOT . DS . 'templates' . DS],
+        'locales' => [ROOT . DS . 'resources' . DS . 'locales' . DS],
+    ],
+]);
+
+Cache::setConfig([
+    '_cake_translations_' => ['className' => 'Array'],
+    '_cake_model_' => ['className' => 'Array'],
+]);
+
+Plugin::getCollection()->add(new CronyxPlugin(['path' => $pluginRoot . DS]));
+Router::reload();

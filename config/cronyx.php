@@ -1,0 +1,66 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Cronyx theme defaults.
+ *
+ * Override any key in your application, e.g. in config/app.php or
+ * config/app_local.php:
+ *
+ *     'Cronyx' => [
+ *         'name' => 'My App',
+ *         'colors' => ['primary' => '#7c5cff'],
+ *     ],
+ *
+ * App values are merged over these defaults when the plugin boots.
+ */
+return [
+    // Brand name shown next to the logo and in the <title> suffix.
+    'name' => 'Cronyx',
+    // Logo image (plugin syntax allowed, e.g. 'logo.svg' or 'Cronyx.logo.svg').
+    // null renders a coloured tile with the theme icon instead.
+    'logo' => null,
+
+    // Areas: which layouts belong to the admin area. Every other layout is
+    // treated as the frontend. A view can force the area with
+    // `$this->set('cronyxArea', 'admin')`.
+    'adminLayouts' => ['admin', 'login'],
+
+    // Colour mode per area: 'light', 'dark' or 'auto' (follows the OS).
+    'colorMode' => [
+        'frontend' => 'auto',
+        'admin' => 'dark',
+        // Cookie that stores the visitor's choice, suffixed with the area.
+        'cookie' => 'cronyx-mode',
+        // Optional callable returning the signed-in user's preference:
+        // fn (\Cake\Http\ServerRequest $request, string $area): ?string
+        // Checked before the cookie, so a stored user setting wins.
+        'userPreference' => null,
+    ],
+
+    // Brand colours. 'primary' drives buttons, active states and focus rings;
+    // the link colours are tuned per mode for contrast.
+    'colors' => [
+        'primary' => '#2f6fed',
+        'linkLight' => '#1f56cf',
+        'linkDark' => '#7aa7ff',
+    ],
+
+    // Corner radius of cards, inputs and buttons.
+    'radius' => '0.5rem',
+
+    // Body font: 'inter' (bundled, self-hosted) or 'system'.
+    'font' => 'inter',
+
+    // Content width per area: 'sm', 'md', 'lg', 'xl', 'xxl' or 'fluid'.
+    'container' => [
+        'frontend' => 'xl',
+        'admin' => 'xxl',
+    ],
+
+    // Navigation, rendered by the MenuHelper (phase 4).
+    'menus' => [
+        'frontend' => [],
+        'admin' => [],
+    ],
+];

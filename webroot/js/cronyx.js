@@ -1,0 +1,81 @@
+/*!
+ * Cronyx theme for CakePHP 5 (MIT)
+ * Colour mode switching. The initial mode is set server-side and by the
+ * inline script in <head>; this file handles the switch and 'auto' updates.
+ *
+ * Markup: any element with data-cronyx-mode-set="light|dark|auto", e.g.
+ *   <button type="button" data-cronyx-mode-set="dark">Dark</button>
+ */
+(function () {
+    'use strict';
+
+    var root = document.documentElement;
+    var media = window.matchMedia('(prefers-color-scheme: dark)');
+    var MODES = ['light', 'dark', 'auto'];
+
+    function currentMode() {
+        var mode = root.getAttribute('data-cronyx-mode');
+        return MODES.indexOf(mode) === -1 ? 'auto' : mode;
+    }
+
+    function effective(mode) {
+        if (mode === 'auto') {
+            return media.matches ? 'dark' : 'light';
+        }
+        return mode;
+    }
+
+    function markActive(mode) {
+        document.querySelectorAll('[data-cronyx-mode-set]').forEach(function (el) {
+            var active = el.getAttribute('data-cronyx-mode-set') === mode;
+            el.classList.toggle('active', active);
+            el.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-cronyx-mode-icon]').forEach(function (el) {
+            el.hidden = el.getAttribute('data-cronyx-mode-icon') !== effective(mode);
+        });
+    }
+
+    function store(mode) {
+        var name = root.getAttribute('data-cronyx-cookie') || 'cronyx-mode';
+        var secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = name + '=' + mode + '; path=/; max-age=31536000; SameSite=Lax' + secure;
+    }
+
+    function apply(mode, persist) {
+        if (MODES.indexOf(mode) === -1) {
+            return;
+        }
+        root.setAttribute('data-cronyx-mode', mode);
+        root.setAttribute('data-bs-theme', effective(mode));
+        if (persist) {
+            store(mode);
+        }
+        markActive(mode);
+        root.dispatchEvent(new CustomEvent('cronyx:colormode', {
+            detail: { mode: mode, theme: effective(mode) }
+        }));
+    }
+
+    document.addEventListener('click', function (event) {
+        var trigger = event.target.closest('[data-cronyx-mode-set]');
+        if (!trigger) {
+            return;
+        }
+        event.preventDefault();
+        apply(trigger.getAttribute('data-cronyx-mode-set'), true);
+    });
+
+    media.addEventListener('change', function () {
+        if (currentMode() === 'auto') {
+            apply('auto', false);
+        }
+    });
+
+    window.Cronyx = window.Cronyx || {};
+    window.Cronyx.setColorMode = function (mode) {
+        apply(mode, true);
+    };
+
+    markActive(currentMode());
+})();
