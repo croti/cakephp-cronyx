@@ -714,6 +714,37 @@ html[data-cronyx-area="admin"] {
     padding-right: 3rem;
 }
 
+/* ---------- Deep menus (common/dropdown_items) ---------- */
+.navbar .dropdown-menu {
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+}
+.dropdown-header {
+    font-size: 0.8462em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.dropdown-menu .cronyx-dropdown-level {
+    font-size: 0.95em;
+}
+.dropdown-menu .cronyx-dropdown-level-1 {
+    padding-left: calc(var(--bs-dropdown-item-padding-x) + 1rem);
+}
+.dropdown-menu .cronyx-dropdown-level-2 {
+    padding-left: calc(var(--bs-dropdown-item-padding-x) + 2rem);
+}
+.dropdown-menu .cronyx-dropdown-level-3 {
+    padding-left: calc(var(--bs-dropdown-item-padding-x) + 3rem);
+}
+.dropdown-menu .cronyx-dropdown-level-4 {
+    padding-left: calc(var(--bs-dropdown-item-padding-x) + 4rem);
+}
+.cronyx-nav-text {
+    color: var(--bs-secondary-color);
+    cursor: default;
+}
+
 /* ---------- Components (templates/element/components) ---------- */
 /* Key figure card. */
 .cronyx-stat-label {

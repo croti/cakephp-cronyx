@@ -67,6 +67,11 @@ return [
         'admin' => [],
     ],
 
+    // Optional source of the menus above, e.g. a navigation plugin:
+    // a callable fn (string $menu, \Cake\View\View $view): ?array, or the
+    // name of an invokable class. Returning null keeps the configured menu.
+    'menuProvider' => null,
+
     // Admin layout.
     'admin' => [
         // Target of the brand link in the admin header.

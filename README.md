@@ -70,6 +70,16 @@ echo $this->Theme->badge('Published', 'success');
 
 The options of each component are documented at the top of its element in `templates/element/components/`.
 
+## Menus
+
+Menus come from `Cronyx.menus` (`frontend`, `admin`): label, url, icon, description, badge, children (any depth), `header` and `divider` entries. Dropdown entries without a URL become section headings; deeper levels are indented.
+
+Another plugin can supply the menus instead, through `Cronyx.menuProvider`: a callable (or invokable class name) receiving the menu name and the view. It returns the items, or `null` to fall back to the configuration. [Croute](https://github.com/croti/cakephp-croute) ships such a provider:
+
+```php
+'menuProvider' => new \Croute\Integration\CronyxMenuProvider(['frontend' => 'main', 'admin' => 'admin']),
+```
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Bundled third-party assets keep their own licenses.

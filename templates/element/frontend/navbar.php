@@ -46,23 +46,19 @@ $offcanvasId = 'cronyx-frontend-nav';
                                     <?= h($item['label']) ?>
                                 </button>
                                 <ul class="dropdown-menu">
-                                    <?php foreach ($item['children'] as $child) : ?>
-                                        <?php if (!empty($child['divider'])) : ?>
-                                            <li><hr class="dropdown-divider"></li>
-                                            <?php continue; ?>
-                                        <?php endif; ?>
-                                        <li>
-                                            <a class="dropdown-item d-flex align-items-center gap-2<?= $child['active'] ? ' active' : '' ?>"
-                                                href="<?= h((string)$child['url']) ?>"
-                                                <?= $child['active'] ? 'aria-current="page"' : '' ?>
-                                                <?= $child['target'] ? 'target="' . h($child['target']) . '"' : '' ?>>
-                                                <?php if ($child['icon']) : ?><i class="bi bi-<?= h($child['icon']) ?>" aria-hidden="true"></i><?php endif; ?>
-                                                <?= h($child['label']) ?>
-                                            </a>
-                                        </li>
-                                    <?php endforeach; ?>
+                                    <?php if ($item['url'] !== null) : ?>
+                                        <?= $this->element('Cronyx.common/dropdown_items', [
+                                            'items' => [['active' => $this->Menu->isCurrent($item['url'], true), 'children' => [], 'description' => null] + $item],
+                                            'rich' => false,
+                                            'level' => 0,
+                                        ]) ?>
+                                        <li><hr class="dropdown-divider"></li>
+                                    <?php endif; ?>
+                                    <?= $this->element('Cronyx.common/dropdown_items', ['items' => $item['children'], 'rich' => false, 'level' => 0]) ?>
                                 </ul>
                             </li>
+                        <?php elseif ($item['url'] === null) : ?>
+                            <li class="nav-item"><span class="nav-link cronyx-nav-text"><?= h($item['label']) ?></span></li>
                         <?php else : ?>
                             <li class="nav-item">
                                 <a class="nav-link<?= $item['active'] ? ' active' : '' ?>"

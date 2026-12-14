@@ -33,33 +33,19 @@ $offcanvasId = 'cronyx-admin-nav';
                                     <?= h($item['label']) ?>
                                 </button>
                                 <ul class="dropdown-menu cronyx-rich-menu">
-                                    <?php foreach ($item['children'] as $child) : ?>
-                                        <?php if (!empty($child['divider'])) : ?>
-                                            <li><hr class="dropdown-divider"></li>
-                                            <?php continue; ?>
-                                        <?php endif; ?>
-                                        <li>
-                                            <a class="dropdown-item<?= $child['active'] ? ' active' : '' ?>"
-                                                href="<?= h((string)$child['url']) ?>"
-                                                <?= $child['active'] ? 'aria-current="page"' : '' ?>
-                                                <?= $child['target'] ? 'target="' . h($child['target']) . '"' : '' ?>>
-                                                <?php if ($child['icon']) : ?>
-                                                    <span class="cronyx-icon-tile cronyx-icon-tile-sm bg-<?= h($child['tone']) ?>-subtle text-<?= h($child['tone']) ?>-emphasis" aria-hidden="true"><i class="bi bi-<?= h($child['icon']) ?>"></i></span>
-                                                <?php endif; ?>
-                                                <span class="cronyx-rich-menu-text">
-                                                    <span class="cronyx-rich-menu-label"><?= h($child['label']) ?></span>
-                                                    <?php if ($child['description']) : ?>
-                                                        <span class="cronyx-rich-menu-description"><?= h($child['description']) ?></span>
-                                                    <?php endif; ?>
-                                                </span>
-                                                <?php if ($child['badge'] !== null) : ?>
-                                                    <span class="badge bg-<?= h($child['badgeVariant']) ?>-subtle text-<?= h($child['badgeVariant']) ?>-emphasis ms-auto"><?= h($child['badge']) ?></span>
-                                                <?php endif; ?>
-                                            </a>
-                                        </li>
-                                    <?php endforeach; ?>
+                                    <?php if ($item['url'] !== null) : ?>
+                                        <?= $this->element('Cronyx.common/dropdown_items', [
+                                            'items' => [['active' => $this->Menu->isCurrent($item['url'], true), 'children' => [], 'description' => null] + $item],
+                                            'rich' => true,
+                                            'level' => 0,
+                                        ]) ?>
+                                        <li><hr class="dropdown-divider"></li>
+                                    <?php endif; ?>
+                                    <?= $this->element('Cronyx.common/dropdown_items', ['items' => $item['children'], 'rich' => true, 'level' => 0]) ?>
                                 </ul>
                             </li>
+                        <?php elseif ($item['url'] === null) : ?>
+                            <li class="nav-item"><span class="nav-link cronyx-nav-text"><?= h($item['label']) ?></span></li>
                         <?php else : ?>
                             <li class="nav-item">
                                 <a class="nav-link<?= $item['active'] ? ' active' : '' ?>"

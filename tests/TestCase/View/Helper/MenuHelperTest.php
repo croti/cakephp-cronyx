@@ -108,7 +108,7 @@ class MenuHelperTest extends TestCase
         $this->assertNull($items[0]['url']);
         $this->assertCount(3, $items[0]['children']);
         $this->assertTrue($items[0]['children'][0]['active']);
-        $this->assertSame(['divider' => true], $items[0]['children'][1]);
+        $this->assertTrue($items[0]['children'][1]['divider']);
     }
 
     public function testActiveCanBeForced(): void
@@ -149,5 +149,54 @@ class MenuHelperTest extends TestCase
         $this->assertFalse($items[0]['active']);
         $this->assertSame('success', $items[0]['tone']);
         $this->assertSame('primary', $items[1]['tone']);
+    }
+
+    public function testMenuProvider(): void
+    {
+        Configure::write('Cronyx.menus.frontend', [['label' => 'From config', 'url' => '/']]);
+        Configure::write('Cronyx.menuProvider', function (string $menu, View $view): ?array {
+            return $menu === 'frontend'
+                ? [['label' => 'From provider', 'href' => '/app/blog', 'active' => true]]
+                : null;
+        });
+        $helper = $this->helper('/blog', '/app');
+
+        $items = $helper->items('frontend');
+        $this->assertSame(['From provider'], array_column($items, 'label'));
+        $this->assertSame('/app/blog', $items[0]['url'], 'A ready href is used as is');
+        $this->assertTrue($items[0]['active']);
+
+        Configure::write('Cronyx.menus.admin', [['label' => 'Admin config', 'url' => '/x']]);
+        $this->assertSame(['Admin config'], array_column($helper->items('admin'), 'label'), 'null falls back to config');
+    }
+
+    public function testReadyHrefWithBaseCanBeCurrent(): void
+    {
+        $helper = $this->helper('/blog', '/app');
+
+        $this->assertTrue($helper->isCurrent('/app/blog'));
+        $this->assertTrue($helper->isCurrent('/blog'));
+        $this->assertFalse($helper->isCurrent('/application'));
+    }
+
+    public function testHeadersAndDeepChildren(): void
+    {
+        $items = $this->helper('/a/b/c')->normalize([
+            ['label' => 'Group', 'children' => [
+                ['label' => 'Section'],
+                ['label' => 'Level 1', 'url' => '/a', 'children' => [
+                    ['label' => 'Level 2', 'url' => '/a/b', 'children' => [
+                        ['label' => 'Level 3', 'url' => '/a/b/c'],
+                    ]],
+                ]],
+            ]],
+        ]);
+
+        $group = $items[0];
+        $this->assertFalse($group['header'], 'Items with children are no headings');
+        $this->assertTrue($group['children'][0]['header']);
+        $this->assertNull($group['children'][0]['url']);
+        $this->assertSame('Level 3', $group['children'][1]['children'][0]['children'][0]['label']);
+        $this->assertTrue($group['active']);
     }
 }

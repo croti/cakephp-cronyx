@@ -23,10 +23,16 @@ use Cake\View\Helper;
  *         'match' => 'prefix',              // 'prefix' (default) or 'exact'
  *         'active' => null,                 // true/false forces the state
  *         'target' => '_blank',             // optional link target
- *         'children' => [ … ],              // one level of sub items
+ *         'children' => [ … ],              // sub items, any depth
  *     ]
  *
- * `['divider' => true]` inside children renders a separator.
+ * `['divider' => true]` inside children renders a separator; an item
+ * without URL and children (or with `'header' => true`) a heading.
+ * Items may carry a ready `href` instead of `url` (used as is).
+ *
+ * Menus can also come from elsewhere, e.g. a navigation plugin:
+ * `Cronyx.menuProvider` is a callable `fn (string $menu, View $view): ?array`
+ * returning raw items, or null to use the configured menu.
  *
  * @extends \Cake\View\Helper<\Cake\View\View>
  */
@@ -42,6 +48,16 @@ class MenuHelper extends Helper
      */
     public function items(string $menu): array
     {
+        $provider = Configure::read('Cronyx.menuProvider');
+        if (is_string($provider) && class_exists($provider)) {
+            $provider = new $provider();
+        }
+        if (is_callable($provider)) {
+            $provided = $provider($menu, $this->getView());
+            if (is_array($provided)) {
+                return $this->normalize($provided);
+            }
+        }
         $items = Configure::read('Cronyx.menus.' . $menu, []);
 
         return $this->normalize(is_array($items) ? $items : []);
@@ -61,7 +77,7 @@ class MenuHelper extends Helper
                 continue;
             }
             if (!empty($item['divider'])) {
-                $out[] = ['divider' => true];
+                $out[] = ['divider' => true, 'header' => false, 'children' => []];
                 continue;
             }
             if (!isset($item['label']) || !is_scalar($item['label']) || (string)$item['label'] === '') {
@@ -72,7 +88,12 @@ class MenuHelper extends Helper
                 ? $this->normalize($item['children'])
                 : [];
             $url = $item['url'] ?? null;
-            $href = $this->href($url);
+            if (array_key_exists('href', $item)) {
+                $href = is_string($item['href']) && $item['href'] !== '' ? $item['href'] : null;
+                $url = $href;
+            } else {
+                $href = $this->href($url);
+            }
 
             $active = $item['active'] ?? null;
             if (!is_bool($active)) {
@@ -88,6 +109,7 @@ class MenuHelper extends Helper
 
             $out[] = [
                 'divider' => false,
+                'header' => !empty($item['header']) || ($href === null && $children === []),
                 'label' => (string)$item['label'],
                 'url' => $href,
                 'icon' => isset($item['icon']) && is_string($item['icon']) ? $item['icon'] : null,
@@ -154,12 +176,15 @@ class MenuHelper extends Helper
      */
     protected function path(mixed $url): ?string
     {
+        $base = (string)$this->getView()->getRequest()->getAttribute('base');
         if (is_array($url)) {
             $url = Router::url($url);
-            $base = (string)$this->getView()->getRequest()->getAttribute('base');
             if ($base !== '' && str_starts_with($url, $base)) {
                 $url = substr($url, strlen($base));
             }
+        } elseif (is_string($url) && $base !== '' && ($url === $base || str_starts_with($url, $base . '/'))) {
+            // A ready href that already contains the base path
+            $url = substr($url, strlen($base));
         }
         if (!is_string($url) || $url === '' || $this->isExternal($url) || str_starts_with($url, '#')) {
             return null;
