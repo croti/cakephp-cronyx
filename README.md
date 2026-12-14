@@ -132,6 +132,21 @@ TinyMCE is GPL-licensed and therefore not bundled. To use it, install it (`compo
 
 Without that script, fields fall back to Quill.
 
+## Translations
+
+All texts of the plugin are in English and run through `__d('cronyx', …)`. A German translation is bundled (`resources/locales/de_DE/cronyx.po`); it is used when the app's locale is `de_DE`.
+
+To translate into another language, translate a copy of `resources/locales/cronyx.pot` and save it as `resources/locales/<locale>/cronyx.po` in your app. A file there takes precedence over the plugin's own, so the same way replaces the German texts. The script texts (confirm dialogs, tables, uploads) are translated on the server and passed to the page, so the JavaScript needs no language files of its own; the date picker switches to German together with the app.
+
+## Development
+
+```bash
+composer install
+composer check      # coding standard, PHPStan and PHPUnit
+```
+
+GitHub Actions runs the tests on PHP 8.1 to 8.4, once with the lowest allowed dependencies, and checks the coding standard and PHPStan (level 8).
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Bundled third-party assets keep their own licenses.

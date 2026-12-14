@@ -1,0 +1,159 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Are you sure?"
+msgstr "Sind Sie sicher?"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Copied"
+msgstr "Kopiert"
+
+msgid "No results found"
+msgstr "Keine Treffer"
+
+msgid "Add"
+msgstr "Hinzufügen:"
+
+msgid "Search:"
+msgstr "Suchen:"
+
+msgid "_MENU_ per page"
+msgstr "_MENU_ pro Seite"
+
+msgid "_START_ to _END_ of _TOTAL_ entries"
+msgstr "_START_ bis _END_ von _TOTAL_ Einträgen"
+
+msgid "No entries"
+msgstr "Keine Einträge"
+
+msgid "(filtered from _MAX_ entries)"
+msgstr "(gefiltert aus _MAX_ Einträgen)"
+
+msgid "No matching entries found"
+msgstr "Keine passenden Einträge gefunden"
+
+msgid "No data available"
+msgstr "Keine Daten vorhanden"
+
+msgid "First"
+msgstr "Erste"
+
+msgid "Previous"
+msgstr "Zurück"
+
+msgid "Next"
+msgstr "Weiter"
+
+msgid "Last"
+msgstr "Letzte"
+
+msgid "Drop files here or click to upload"
+msgstr "Dateien hierher ziehen oder zum Hochladen klicken"
+
+msgid "Your browser does not support drag and drop uploads."
+msgstr "Ihr Browser unterstützt das Hochladen per Drag & Drop nicht."
+
+msgid "The file is too big ({{filesize}} MB, at most {{maxFilesize}} MB)."
+msgstr "Die Datei ist zu groß ({{filesize}} MB, höchstens {{maxFilesize}} MB)."
+
+msgid "Files of this type are not allowed."
+msgstr "Dateien dieses Typs sind nicht erlaubt."
+
+msgid "The upload failed (error {{statusCode}})."
+msgstr "Das Hochladen ist fehlgeschlagen (Fehler {{statusCode}})."
+
+msgid "Cancel upload"
+msgstr "Hochladen abbrechen"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "No more files can be added."
+msgstr "Es können keine weiteren Dateien hinzugefügt werden."
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Please sign in"
+msgstr "Bitte melden Sie sich an"
+
+msgid "You need to sign in to view this page."
+msgstr "Sie müssen angemeldet sein, um diese Seite zu sehen."
+
+msgid "Access denied"
+msgstr "Zugriff verweigert"
+
+msgid "You do not have permission to view this page."
+msgstr "Sie haben keine Berechtigung für diese Seite."
+
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+msgid "The page you are looking for does not exist or has been moved."
+msgstr "Die gesuchte Seite existiert nicht oder wurde verschoben."
+
+msgid "The request could not be processed."
+msgstr "Die Anfrage konnte nicht verarbeitet werden."
+
+msgid "Something went wrong"
+msgstr "Etwas ist schiefgelaufen"
+
+msgid "An unexpected error occurred. Please try again in a moment."
+msgstr "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es gleich noch einmal."
+
+msgid "Main navigation"
+msgstr "Hauptnavigation"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Search …"
+msgstr "Suchen …"
+
+msgid "Search"
+msgstr "Suchen"
+
+msgid "Open menu"
+msgstr "Menü öffnen"
+
+msgid "User menu"
+msgstr "Benutzermenü"
+
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "Auto"
+msgstr "Automatisch"
+
+msgid "Colour mode"
+msgstr "Farbmodus"
+
+msgid "Back to start"
+msgstr "Zur Startseite"
+
+msgid "Go back"
+msgstr "Zurück"
+
+msgid "Legal"
+msgstr "Rechtliches"
+
+msgid "Skip to content"
+msgstr "Zum Inhalt springen"

@@ -1,0 +1,169 @@
+# LANGUAGE translation of CakePHP Application
+# Copyright YEAR NAME <EMAIL@ADDRESS>
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"POT-Creation-Date: 2026-12-14 15:17+0000\n"
+"PO-Revision-Date: YYYY-mm-DD HH:MM+ZZZZ\n"
+"Last-Translator: NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+msgid "Are you sure?"
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "No results found"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Search:"
+msgstr ""
+
+msgid "_MENU_ per page"
+msgstr ""
+
+msgid "_START_ to _END_ of _TOTAL_ entries"
+msgstr ""
+
+msgid "No entries"
+msgstr ""
+
+msgid "(filtered from _MAX_ entries)"
+msgstr ""
+
+msgid "No matching entries found"
+msgstr ""
+
+msgid "No data available"
+msgstr ""
+
+msgid "First"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Last"
+msgstr ""
+
+msgid "Drop files here or click to upload"
+msgstr ""
+
+msgid "Your browser does not support drag and drop uploads."
+msgstr ""
+
+msgid "The file is too big ({{filesize}} MB, at most {{maxFilesize}} MB)."
+msgstr ""
+
+msgid "Files of this type are not allowed."
+msgstr ""
+
+msgid "The upload failed (error {{statusCode}})."
+msgstr ""
+
+msgid "Cancel upload"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "No more files can be added."
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Please sign in"
+msgstr ""
+
+msgid "You need to sign in to view this page."
+msgstr ""
+
+msgid "Access denied"
+msgstr ""
+
+msgid "You do not have permission to view this page."
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+msgid "The page you are looking for does not exist or has been moved."
+msgstr ""
+
+msgid "The request could not be processed."
+msgstr ""
+
+msgid "Something went wrong"
+msgstr ""
+
+msgid "An unexpected error occurred. Please try again in a moment."
+msgstr ""
+
+msgid "Main navigation"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Search …"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Open menu"
+msgstr ""
+
+msgid "User menu"
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "Colour mode"
+msgstr ""
+
+msgid "Back to start"
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
+msgid "Legal"
+msgstr ""
+
+msgid "Skip to content"
+msgstr ""
+
