@@ -23,7 +23,7 @@ Dark, elegant Bootstrap 5 theme for CakePHP 5: a frontend layout for the public 
 
 ## Requirements
 
-- PHP 8.1+
+- PHP 8.2+
 - CakePHP 5.1+
 - [friendsofcake/bootstrap-ui](https://github.com/FriendsOfCake/bootstrap-ui) 5.x (installed automatically)
 
@@ -246,7 +246,7 @@ composer install
 composer check      # coding standard, PHPStan and PHPUnit
 ```
 
-GitHub Actions runs the tests on PHP 8.1 to 8.4, once with the lowest allowed dependencies, and checks the coding standard and PHPStan (level 8).
+GitHub Actions runs the tests on PHP 8.2 to 8.4, once with the lowest allowed dependencies, and checks the coding standard and PHPStan (level 8).
 
 ## License
 
