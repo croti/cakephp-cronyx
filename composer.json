@@ -3,6 +3,11 @@
     "description": "Cronyx: dark, elegant Bootstrap 5 theme for CakePHP 5 (frontend and admin layouts)",
     "type": "cakephp-plugin",
     "keywords": ["cakephp", "theme", "bootstrap", "bootstrap5", "admin", "dark-mode"],
+    "homepage": "https://github.com/croti/cakephp-cronyx",
+    "support": {
+        "issues": "https://github.com/croti/cakephp-cronyx/issues",
+        "source": "https://github.com/croti/cakephp-cronyx"
+    },
     "license": "MIT",
     "require": {
         "php": ">=8.1",

@@ -1,5 +1,7 @@
 # Cronyx
 
+[![CI](https://github.com/croti/cakephp-cronyx/actions/workflows/ci.yml/badge.svg)](https://github.com/croti/cakephp-cronyx/actions/workflows/ci.yml)
+
 Dark, elegant Bootstrap 5 theme for CakePHP 5: a frontend layout for the public site and a dense admin layout, both in light and dark.
 
 ![Admin area in dark mode](docs/admin-dark.png)
