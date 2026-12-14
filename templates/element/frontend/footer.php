@@ -1,7 +1,9 @@
 <?php
 /**
  * Frontend footer: brand with description, up to three columns of links or
- * text lines, and a bottom bar with copyright and legal links.
+ * text lines, and a bottom bar with copyright and legal links. The upper part
+ * only appears when a description or columns are configured; on its own the
+ * brand would just repeat the navbar.
  *
  * @var \Cake\View\View $this
  */
@@ -16,14 +18,16 @@ $copyright = $footer['copyright'] ?? null;
 if (!is_string($copyright) || $copyright === '') {
     $copyright = '© ' . DateTime::now()->year . ' ' . $name;
 }
+$description = is_string($footer['description'] ?? null) ? $footer['description'] : '';
 ?>
 <footer class="cronyx-footer">
     <div class="<?= h($this->Theme->containerClass()) ?>">
+        <?php if ($description !== '' || $columns) : ?>
         <div class="row g-4 py-5">
             <div class="col-lg-4">
                 <?= $this->element('Cronyx.common/brand', ['class' => 'mb-3']) ?>
-                <?php if (!empty($footer['description']) && is_string($footer['description'])) : ?>
-                    <p class="cronyx-footer-muted mb-0"><?= h($footer['description']) ?></p>
+                <?php if ($description !== '') : ?>
+                    <p class="cronyx-footer-muted mb-0"><?= h($description) ?></p>
                 <?php endif; ?>
             </div>
             <?php foreach ($columns as $column) : ?>
@@ -43,6 +47,7 @@ if (!is_string($copyright) || $copyright === '') {
                 </div>
             <?php endforeach; ?>
         </div>
+        <?php endif; ?>
         <div class="cronyx-footer-bottom d-flex flex-wrap align-items-center gap-3 py-4">
             <span class="cronyx-footer-muted flex-grow-1"><?= h($copyright) ?></span>
             <?php if ($legal) : ?>

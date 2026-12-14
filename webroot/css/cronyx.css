@@ -535,6 +535,10 @@ dl.row > dd:empty::before {
     border-top: 1px solid var(--cronyx-footer-border);
     font-size: 0.875rem;
 }
+/* without brand and columns the bottom bar stands alone: no line above it */
+.cronyx-footer-bottom:first-child {
+    border-top: 0;
+}
 
 /* ---------- Admin header ---------- */
 .cronyx-admin-header {
