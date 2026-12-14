@@ -32,6 +32,7 @@ class AppView extends View
         parent::initialize();
         $this->initializeUI(['layout' => false]);
         $this->addHelper('Cronyx.Theme');
+        $this->addHelper('Cronyx.Menu');
     }
 }
 ```

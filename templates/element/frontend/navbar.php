@@ -1,0 +1,93 @@
+<?php
+/**
+ * Frontend navbar: brand, main menu (with dropdowns), colour mode switch and
+ * an optional call-to-action. Below `lg` the menu moves into an offcanvas.
+ *
+ * @var \Cake\View\View $this
+ */
+use function Cake\Core\h;
+
+$items = $this->Menu->items('frontend');
+$cta = $this->Theme->setting('navbar.cta');
+$showToggle = (bool)$this->Theme->setting('navbar.colorModeToggle', true);
+$offcanvasId = 'cronyx-frontend-nav';
+?>
+<header class="cronyx-navbar navbar navbar-expand-lg sticky-top">
+    <nav class="<?= h($this->Theme->containerClass()) ?> gap-2" aria-label="<?= h(__d('cronyx', 'Main navigation')) ?>">
+        <?= $this->element('Cronyx.common/brand', ['class' => 'navbar-brand me-lg-4']) ?>
+
+        <div class="d-flex align-items-center gap-1 ms-auto d-lg-none">
+            <?php if ($showToggle) : ?>
+                <?= $this->element('Cronyx.common/color_mode_toggle') ?>
+            <?php endif; ?>
+            <button class="btn cronyx-icon-btn" type="button" data-bs-toggle="offcanvas"
+                data-bs-target="#<?= $offcanvasId ?>" aria-controls="<?= $offcanvasId ?>"
+                aria-label="<?= h(__d('cronyx', 'Open menu')) ?>">
+                <i class="bi bi-list fs-4" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="offcanvas offcanvas-end" tabindex="-1" id="<?= $offcanvasId ?>" aria-labelledby="<?= $offcanvasId ?>-label">
+            <div class="offcanvas-header">
+                <span class="offcanvas-title" id="<?= $offcanvasId ?>-label">
+                    <?= $this->element('Cronyx.common/brand') ?>
+                </span>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="<?= h(__d('cronyx', 'Close')) ?>"></button>
+            </div>
+            <div class="offcanvas-body align-items-lg-center">
+                <ul class="navbar-nav flex-grow-1 gap-lg-1">
+                    <?php foreach ($items as $i => $item) : ?>
+                        <?php if (!empty($item['divider'])) : continue; endif; ?>
+                        <?php if ($item['children']) : ?>
+                            <li class="nav-item dropdown">
+                                <button type="button" class="nav-link dropdown-toggle<?= $item['active'] ? ' active' : '' ?>"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                    <?php if ($item['icon']) : ?><i class="bi bi-<?= h($item['icon']) ?>" aria-hidden="true"></i><?php endif; ?>
+                                    <?= h($item['label']) ?>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <?php foreach ($item['children'] as $child) : ?>
+                                        <?php if (!empty($child['divider'])) : ?>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <?php continue; ?>
+                                        <?php endif; ?>
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center gap-2<?= $child['active'] ? ' active' : '' ?>"
+                                                href="<?= h((string)$child['url']) ?>"
+                                                <?= $child['active'] ? 'aria-current="page"' : '' ?>
+                                                <?= $child['target'] ? 'target="' . h($child['target']) . '"' : '' ?>>
+                                                <?php if ($child['icon']) : ?><i class="bi bi-<?= h($child['icon']) ?>" aria-hidden="true"></i><?php endif; ?>
+                                                <?= h($child['label']) ?>
+                                            </a>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </li>
+                        <?php else : ?>
+                            <li class="nav-item">
+                                <a class="nav-link<?= $item['active'] ? ' active' : '' ?>"
+                                    href="<?= h((string)$item['url']) ?>"
+                                    <?= $item['active'] ? 'aria-current="page"' : '' ?>
+                                    <?= $item['target'] ? 'target="' . h($item['target']) . '"' : '' ?>>
+                                    <?php if ($item['icon']) : ?><i class="bi bi-<?= h($item['icon']) ?>" aria-hidden="true"></i><?php endif; ?>
+                                    <?= h($item['label']) ?>
+                                    <?php if ($item['badge'] !== null) : ?>
+                                        <span class="badge bg-<?= h($item['badgeVariant']) ?>-subtle text-<?= h($item['badgeVariant']) ?>-emphasis"><?= h($item['badge']) ?></span>
+                                    <?php endif; ?>
+                                </a>
+                            </li>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </ul>
+                <div class="d-flex align-items-center gap-2 mt-4 mt-lg-0">
+                    <?php if ($showToggle) : ?>
+                        <div class="d-none d-lg-block"><?= $this->element('Cronyx.common/color_mode_toggle') ?></div>
+                    <?php endif; ?>
+                    <?php if (is_array($cta) && isset($cta['label'], $cta['url'])) : ?>
+                        <?= $this->Html->link((string)$cta['label'], $cta['url'], ['class' => 'btn btn-primary']) ?>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>

@@ -58,9 +58,31 @@ return [
         'admin' => 'xxl',
     ],
 
-    // Navigation, rendered by the MenuHelper (phase 4).
+    // Navigation, normalised by the MenuHelper. See MenuHelper for the keys.
     'menus' => [
         'frontend' => [],
         'admin' => [],
+    ],
+
+    // Frontend navbar.
+    'navbar' => [
+        // Call-to-action button on the right, e.g.
+        // ['label' => 'Sign in', 'url' => ['controller' => 'Users', 'action' => 'login']]
+        'cta' => null,
+        // Show the light/dark/auto switch.
+        'colorModeToggle' => true,
+    ],
+
+    // Frontend footer.
+    'footer' => [
+        // Short text under the brand name.
+        'description' => null,
+        // Up to three columns: ['title' => 'Navigation', 'links' => [['label' => …, 'url' => …]]]
+        // or ['title' => 'Contact', 'lines' => ['Street 1', '12345 City']].
+        'columns' => [],
+        // Links in the bottom bar, e.g. imprint and privacy policy.
+        'legal' => [],
+        // Bottom bar text; null renders "© <year> <name>".
+        'copyright' => null,
     ],
 ];

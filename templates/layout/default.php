@@ -1,11 +1,20 @@
 <?php
 /**
- * Cronyx frontend layout (base). Navbar and footer follow in phase 3.
+ * Cronyx frontend layout: sticky navbar, content container, footer.
+ *
+ * View blocks:
+ * - `title`: page title (the site name is appended)
+ * - `hero`: optional full-width area between navbar and content
+ * - `meta`, `css`, `script`: the usual extra tags
  *
  * @var \Cake\View\View $this
  */
-if (!$this->helpers()->has('Theme')) {
-    $this->loadHelper('Cronyx.Theme');
+use function Cake\Core\h;
+
+foreach (['Theme', 'Menu'] as $helper) {
+    if (!$this->helpers()->has($helper)) {
+        $this->loadHelper('Cronyx.' . $helper);
+    }
 }
 $siteName = (string)$this->Theme->setting('name', 'Cronyx');
 $title = $this->fetch('title');
@@ -21,11 +30,20 @@ $title = $this->fetch('title');
     <?= $this->fetch('meta') ?>
     <?= $this->fetch('css') ?>
 </head>
-<body>
-    <main class="<?= h($this->Theme->containerClass()) ?> py-4">
+<body class="cronyx-frontend d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable cronyx-skip-link" href="#content"><?= h(__d('cronyx', 'Skip to content')) ?></a>
+
+    <?= $this->element('Cronyx.frontend/navbar') ?>
+
+    <?= $this->fetch('hero') ?>
+
+    <main id="content" class="<?= h($this->Theme->containerClass()) ?> flex-grow-1 py-4 py-lg-5">
         <?= $this->Flash->render() ?>
         <?= $this->fetch('content') ?>
     </main>
+
+    <?= $this->element('Cronyx.frontend/footer') ?>
+
     <?= $this->Theme->scripts() ?>
     <?= $this->fetch('script') ?>
 </body>

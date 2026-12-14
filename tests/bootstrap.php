@@ -34,7 +34,9 @@ require_once $vendorRoot . '/vendor/autoload.php';
 $pluginRoot = dirname(__DIR__);
 $tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cronyx-tests' . DIRECTORY_SEPARATOR;
 
-define('DS', DIRECTORY_SEPARATOR);
+if (!defined('DS')) {
+    define('DS', DIRECTORY_SEPARATOR);
+}
 define('ROOT', $pluginRoot);
 define('APP_DIR', 'TestApp');
 define('APP', ROOT . DS . 'tests' . DS . 'TestApp' . DS);
