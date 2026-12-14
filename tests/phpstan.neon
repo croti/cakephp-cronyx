@@ -1,0 +1,9 @@
+# PHPStan settings; run with `composer stan`.
+# Kept here instead of the root (phpstan.dist.neon) because a virus
+# scanner blocks those file names on the development machine.
+parameters:
+    level: 8
+    paths:
+        - ../src
+    bootstrapFiles:
+        - bootstrap.php
