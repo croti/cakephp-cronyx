@@ -199,4 +199,21 @@ class MenuHelperTest extends TestCase
         $this->assertSame('Level 3', $group['children'][1]['children'][0]['children'][0]['label']);
         $this->assertTrue($group['active']);
     }
+
+    public function testMegaOptions(): void
+    {
+        $items = $this->helper('/x')->normalize([
+            ['label' => 'Shop', 'mega' => true, 'columns' => '3', 'megaWidth' => 'full', 'children' => [['label' => 'A', 'url' => '/a']]],
+            ['label' => 'Empty', 'mega' => true, 'columns' => 9, 'megaWidth' => 'huge'],
+            ['label' => 'Plain', 'url' => '/p'],
+        ]);
+
+        $this->assertTrue($items[0]['mega']);
+        $this->assertSame(3, $items[0]['columns']);
+        $this->assertSame('full', $items[0]['megaWidth']);
+        $this->assertFalse($items[1]['mega'], 'A mega menu needs children');
+        $this->assertNull($items[1]['columns']);
+        $this->assertNull($items[1]['megaWidth']);
+        $this->assertFalse($items[2]['mega']);
+    }
 }

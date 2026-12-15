@@ -12,6 +12,7 @@
  * @var string|null $errorDetail Extra line, e.g. the requested address (escaped)
  */
 use function Cake\Core\h;
+use function Cake\I18n\__d;
 
 $home = $this->Theme->area() === 'admin' ? $this->Theme->setting('admin.home', '/') : '/';
 $tone = $this->Theme->tone($errorTone);

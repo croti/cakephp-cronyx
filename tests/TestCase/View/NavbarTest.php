@@ -1,0 +1,105 @@
+<?php
+declare(strict_types=1);
+
+namespace Cronyx\Test\TestCase\View;
+
+use Cake\Core\Configure;
+use Cake\Http\ServerRequest;
+use Cake\Routing\Router;
+use Cake\TestSuite\TestCase;
+use Cake\View\View;
+use Cronyx\CronyxPlugin;
+
+/**
+ * The frontend navbar: dropdowns and mega menus.
+ */
+class NavbarTest extends TestCase
+{
+    public function setUp(): void
+    {
+        parent::setUp();
+        Configure::delete('Cronyx');
+    }
+
+    public function tearDown(): void
+    {
+        Configure::delete('Cronyx');
+        parent::tearDown();
+    }
+
+    /**
+     * @param array<array<string, mixed>> $menu Frontend menu
+     * @param string $url Current URL
+     * @return string Rendered navbar, white space between tags removed
+     */
+    protected function render(array $menu, string $url = '/'): string
+    {
+        Configure::write('Cronyx', ['name' => 'Acme', 'menus' => ['frontend' => $menu]]);
+        CronyxPlugin::loadConfig();
+        $request = new ServerRequest(['url' => $url]);
+        Router::setRequest($request);
+        $view = new View($request);
+        $view->loadHelper('Cronyx.Theme');
+        $view->loadHelper('Cronyx.Menu');
+
+        return (string)preg_replace('/>\s+</', '><', $view->element('Cronyx.frontend/navbar'));
+    }
+
+    /**
+     * @return array<array<string, mixed>>
+     */
+    protected function shop(array $extra = []): array
+    {
+        return [
+            ['label' => 'Home', 'url' => '/'],
+            $extra + ['label' => 'Shop', 'url' => '/shop', 'mega' => true, 'children' => [
+                ['label' => 'Clothes', 'url' => '/clothes', 'children' => [
+                    ['label' => 'Shirts', 'url' => '/clothes/shirts', 'icon' => 'tag', 'tone' => 'success', 'description' => 'All <shirts>'],
+                    ['divider' => true],
+                    ['label' => 'Shoes', 'url' => '/clothes/shoes'],
+                ]],
+                ['label' => 'Sale', 'url' => '/sale', 'badge' => '-20%', 'badgeVariant' => 'danger'],
+                ['label' => 'Outlet', 'url' => '/outlet'],
+                ['label' => 'Lonely heading'],
+            ]],
+        ];
+    }
+
+    public function testMegaMenu(): void
+    {
+        $html = $this->render($this->shop(), '/clothes/shirts');
+
+        $this->assertStringContainsString('<li class="nav-item dropdown cronyx-mega-item position-static">', $html);
+        $this->assertStringContainsString('data-bs-auto-close="outside"', $html);
+        $this->assertStringContainsString('<div class="dropdown-menu cronyx-mega">', $html);
+        $this->assertStringContainsString('cronyx-mega-overview active', $html, 'The top item links to itself');
+        $this->assertStringContainsString('<div class="row row-cols-1 g-3 row-cols-md-2">', $html, 'Two columns found');
+        $this->assertStringContainsString('<p class="cronyx-mega-heading"><a href="/clothes" class="active">Clothes</a></p>', $html);
+        $this->assertStringContainsString(
+            '<span class="cronyx-icon-tile cronyx-icon-tile-sm bg-success-subtle text-success-emphasis" aria-hidden="true"><i class="bi bi-tag"></i></span>',
+            $html,
+        );
+        $this->assertStringContainsString('<span class="cronyx-rich-menu-description">All &lt;shirts&gt;</span>', $html);
+        $this->assertStringContainsString('aria-current="page"', $html);
+        $this->assertStringContainsString('Sale <span class="badge bg-danger-subtle text-danger-emphasis">-20%</span>', $html);
+        $this->assertStringNotContainsString('Lonely heading', $html);
+        $this->assertStringNotContainsString('dropdown-divider', $html);
+    }
+
+    public function testMegaMenuOptions(): void
+    {
+        $html = $this->render($this->shop(['columns' => 4, 'megaWidth' => 'full']));
+
+        $this->assertStringContainsString('<li class="nav-item dropdown cronyx-mega-item position-static">', $html);
+        $this->assertStringContainsString('<div class="dropdown-menu cronyx-mega cronyx-mega-full">', $html);
+        $this->assertStringContainsString('row row-cols-1 g-3 row-cols-md-2 row-cols-lg-4', $html);
+    }
+
+    public function testPlainDropdownStays(): void
+    {
+        $html = $this->render($this->shop(['mega' => false]));
+
+        $this->assertStringNotContainsString('cronyx-mega', $html);
+        $this->assertStringContainsString('<ul class="dropdown-menu">', $html);
+    }
+}

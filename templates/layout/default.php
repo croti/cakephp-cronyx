@@ -10,6 +10,7 @@
  * @var \Cake\View\View $this
  */
 use function Cake\Core\h;
+use function Cake\I18n\__d;
 
 foreach (['Theme', 'Menu'] as $helper) {
     if (!$this->helpers()->has($helper)) {

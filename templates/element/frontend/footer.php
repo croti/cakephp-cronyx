@@ -9,6 +9,7 @@
  */
 use Cake\I18n\DateTime;
 use function Cake\Core\h;
+use function Cake\I18n\__d;
 
 $footer = (array)$this->Theme->setting('footer', []);
 $name = (string)$this->Theme->setting('name', 'Cronyx');

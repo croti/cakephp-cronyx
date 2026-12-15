@@ -8,6 +8,7 @@
  * @var string|null $align 'end' (default) or 'start' for the menu
  */
 use function Cake\Core\h;
+use function Cake\I18n\__d;
 
 $mode = $this->Theme->colorMode();
 $options = [

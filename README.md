@@ -188,6 +188,17 @@ The options of each component are documented at the top of its element in `templ
 
 Menus come from `Cronyx.menus` (`frontend`, `admin`): label, url, icon, description, badge, children (any depth), `header` and `divider` entries. Dropdown entries without a URL become section headings; deeper levels are indented.
 
+A top item of the `frontend` menu with `'mega' => true` opens a mega menu: a wide panel whose columns are its children. A child with children of its own becomes a column headed by it; children without children share a column without heading. Links show their icon as a tile (in `tone`), the badge and the description. `'columns' => 2…4` fixes the number of columns (default: as many as found, up to 4), `'megaWidth' => 'full'` spans the whole navbar:
+
+```php
+['label' => 'Products', 'url' => '/products', 'mega' => true, 'columns' => 3, 'children' => [
+    ['label' => 'Software', 'children' => [
+        ['label' => 'Editor', 'url' => '/editor', 'icon' => 'pencil', 'description' => 'Write together'],
+    ]],
+    ['label' => 'Pricing', 'url' => '/pricing'],
+]],
+```
+
 Another plugin can supply the menus instead, through `Cronyx.menuProvider`: a callable (or invokable class name) receiving the menu name and the view. It returns the items, or `null` to fall back to the configuration. [Croute](https://github.com/croti/cakephp-croute) ships such a provider:
 
 ```php

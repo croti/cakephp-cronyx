@@ -1,11 +1,12 @@
 <?php
 /**
- * Frontend navbar: brand, main menu (with dropdowns), colour mode switch and
- * an optional call-to-action. Below `lg` the menu moves into an offcanvas.
+ * Frontend navbar: brand, main menu (with dropdowns and mega menus), colour
+ * mode switch and an optional call-to-action. Below `lg` the menu moves into an offcanvas.
  *
  * @var \Cake\View\View $this
  */
 use function Cake\Core\h;
+use function Cake\I18n\__d;
 
 $items = $this->Menu->items('frontend');
 $cta = $this->Theme->setting('navbar.cta');
@@ -38,7 +39,16 @@ $offcanvasId = 'cronyx-frontend-nav';
                 <ul class="navbar-nav flex-grow-1 gap-lg-1">
                     <?php foreach ($items as $i => $item) : ?>
                         <?php if (!empty($item['divider'])) : continue; endif; ?>
-                        <?php if ($item['children']) : ?>
+                        <?php if (!empty($item['mega'])) : ?>
+                            <li class="nav-item dropdown cronyx-mega-item position-static">
+                                <button type="button" class="nav-link dropdown-toggle<?= $item['active'] ? ' active' : '' ?>"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                    <?php if ($item['icon']) : ?><i class="bi bi-<?= h($item['icon']) ?>" aria-hidden="true"></i><?php endif; ?>
+                                    <?= h($item['label']) ?>
+                                </button>
+                                <?= $this->element('Cronyx.frontend/mega', ['item' => $item]) ?>
+                            </li>
+                        <?php elseif ($item['children']) : ?>
                             <li class="nav-item dropdown">
                                 <button type="button" class="nav-link dropdown-toggle<?= $item['active'] ? ' active' : '' ?>"
                                     data-bs-toggle="dropdown" aria-expanded="false">

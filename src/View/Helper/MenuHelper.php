@@ -24,6 +24,9 @@ use Cake\View\Helper;
  *         'active' => null,                 // true/false forces the state
  *         'target' => '_blank',             // optional link target
  *         'children' => [ … ],              // sub items, any depth
+ *         'mega' => true,                   // frontend navbar: mega menu panel
+ *         'columns' => 3,                   // its columns (2–4, default: as found)
+ *         'megaWidth' => 'full',            // full navbar width (default: as needed)
  *     ]
  *
  * `['divider' => true]` inside children renders a separator; an item
@@ -107,6 +110,9 @@ class MenuHelper extends Helper
             $variant = $item['badgeVariant'] ?? 'primary';
             $tone = $item['tone'] ?? 'primary';
 
+            $columns = $item['columns'] ?? null;
+            $columns = is_numeric($columns) && (int)$columns >= 2 && (int)$columns <= 4 ? (int)$columns : null;
+
             $out[] = [
                 'divider' => false,
                 'header' => !empty($item['header']) || ($href === null && $children === []),
@@ -122,6 +128,9 @@ class MenuHelper extends Helper
                 'target' => isset($item['target']) && is_string($item['target']) ? $item['target'] : null,
                 'active' => $active,
                 'children' => $children,
+                'mega' => !empty($item['mega']) && $children !== [],
+                'columns' => $columns,
+                'megaWidth' => ($item['megaWidth'] ?? null) === 'full' ? 'full' : null,
             ];
         }
 

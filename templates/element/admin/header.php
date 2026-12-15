@@ -7,6 +7,7 @@
  * @var \Cake\View\View $this
  */
 use function Cake\Core\h;
+use function Cake\I18n\__d;
 
 $items = $this->Menu->items('admin');
 $search = $this->Theme->setting('admin.search');

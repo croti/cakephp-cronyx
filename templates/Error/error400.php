@@ -9,6 +9,7 @@
  */
 use Cake\Core\Configure;
 use function Cake\Core\h;
+use function Cake\I18n\__d;
 
 $this->setLayout('error');
 
