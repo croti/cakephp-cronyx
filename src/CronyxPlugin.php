@@ -11,8 +11,8 @@ use Cake\Core\PluginApplicationInterface;
  * Cronyx theme plugin.
  *
  * Activate it in a controller with `$this->viewBuilder()->setTheme('Cronyx')`.
- * The theme ships layouts, elements, helpers and assets only: no routes,
- * middleware, console commands or services.
+ * The theme ships layouts, elements, helpers, assets and one console
+ * command (`cronyx copy`); no routes, middleware or services.
  */
 class CronyxPlugin extends BasePlugin
 {
@@ -29,7 +29,7 @@ class CronyxPlugin extends BasePlugin
     /**
      * @var bool
      */
-    protected bool $consoleEnabled = false;
+    protected bool $consoleEnabled = true;
 
     /**
      * @var bool

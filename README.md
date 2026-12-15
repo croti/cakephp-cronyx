@@ -276,6 +276,34 @@ Titles, breadcrumbs and buttons use the `title` and `actions` blocks of the admi
 
 The templates are in `templates/bake/` and follow Bake's own structure. To change them for one app, copy a file to the same path in the app's `templates/bake/` folder; that one is used first.
 
+## Changing layouts and elements
+
+Every layout and element of the theme can be copied into the app and edited there. CakePHP looks in the theme before the app, so add the `CronyxViewTrait` to `src/View/AppView.php` once; it puts the app's copies first:
+
+```php
+use Cronyx\View\CronyxViewTrait;
+
+class AppView extends View
+{
+    use CronyxViewTrait;
+    use UIViewTrait;
+    // ...
+}
+```
+
+Then copy what you want to change:
+
+```bash
+bin/cake cronyx copy                          # list all files
+bin/cake cronyx copy element/frontend/footer  # one file
+bin/cake cronyx copy element/components       # a whole folder
+bin/cake cronyx copy layout/admin --force     # overwrite an earlier copy
+```
+
+The copies go to `templates/plugin/Cronyx/` with the same paths, for example `templates/plugin/Cronyx/element/frontend/footer.php`, and are used from then on instead of the theme's. Files you did not copy still come from the theme, so updates of Cronyx reach them. Without `--force` an existing copy is kept. To go back to the theme's version, delete the copy.
+
+You can also create the files by hand: any file below `templates/plugin/Cronyx/` with the same path as one in the theme's `templates/` replaces it.
+
 ## Translations
 
 All texts of the plugin are in English and run through `__d('cronyx', …)`. A German translation is bundled (`resources/locales/de_DE/cronyx.po`); it is used when the app's locale is `de_DE`.

@@ -7,3 +7,6 @@ parameters:
         - ../src
     bootstrapFiles:
         - bootstrap.php
+    ignoreErrors:
+        # The trait is meant for the app's AppView; the tests use it.
+        - identifier: trait.unused
