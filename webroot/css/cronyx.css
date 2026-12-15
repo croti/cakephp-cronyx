@@ -679,6 +679,9 @@ dl.row > dd:empty::before {
     color: var(--bs-primary-text-emphasis);
     font-weight: 700;
 }
+img.cronyx-avatar {
+    object-fit: cover;
+}
 .cronyx-avatar-lg {
     width: 3.25rem;
     height: 3.25rem;

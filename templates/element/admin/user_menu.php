@@ -13,11 +13,18 @@ if ($user === null) {
 }
 $links = $this->Menu->normalize((array)$this->Theme->setting('admin.user.links', []));
 $logout = $this->Theme->setting('admin.user.logout');
+$avatar = function (string $class) use ($user): string {
+    if ($user['avatar'] !== null) {
+        return '<img class="' . $class . '" src="' . h($user['avatar']) . '" alt="">';
+    }
+
+    return '<span class="' . $class . '" aria-hidden="true">' . h($user['initials']) . '</span>';
+};
 ?>
 <div class="dropdown">
     <button type="button" class="btn cronyx-user-btn" data-bs-toggle="dropdown" aria-expanded="false"
         aria-label="<?= h(__d('cronyx', 'User menu')) ?>">
-        <span class="cronyx-avatar" aria-hidden="true"><?= h($user['initials']) ?></span>
+        <?= $avatar('cronyx-avatar') ?>
         <span class="cronyx-user-text d-none d-xxl-flex">
             <span class="cronyx-user-name"><?= h($user['name']) ?></span>
             <?php if ($user['role']) : ?><span class="cronyx-user-role"><?= h($user['role']) ?></span><?php endif; ?>
@@ -25,7 +32,7 @@ $logout = $this->Theme->setting('admin.user.logout');
     </button>
     <ul class="dropdown-menu dropdown-menu-end cronyx-user-menu">
         <li class="d-flex align-items-center gap-3 px-2 py-2">
-            <span class="cronyx-avatar cronyx-avatar-lg" aria-hidden="true"><?= h($user['initials']) ?></span>
+            <?= $avatar('cronyx-avatar cronyx-avatar-lg') ?>
             <span class="d-flex flex-column lh-sm min-w-0">
                 <strong class="text-truncate"><?= h($user['name']) ?></strong>
                 <?php if ($user['email']) : ?><span class="small text-body-secondary text-truncate"><?= h($user['email']) ?></span><?php endif; ?>

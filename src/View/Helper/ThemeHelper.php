@@ -581,10 +581,11 @@ class ThemeHelper extends Helper
      * The signed-in user for the admin header, or null.
      *
      * Reads the `cronyxUser` view variable first (an array with name, email,
-     * role), then the request's `identity` attribute as set by the
-     * Authentication plugin, using the fields from `Cronyx.admin.user`.
+     * role and optionally avatar, the URL of a picture), then the request's
+     * `identity` attribute as set by the Authentication plugin, using the
+     * fields from `Cronyx.admin.user`.
      *
-     * @return array{name: string, email: string|null, role: string|null, initials: string}|null
+     * @return array{name: string, email: string|null, role: string|null, initials: string, avatar: string|null}|null
      */
     public function user(): ?array
     {
@@ -600,6 +601,7 @@ class ThemeHelper extends Helper
         $name = $this->field($source, is_array($source) ? 'name' : ($fields['nameField'] ?? 'name'));
         $email = $this->field($source, is_array($source) ? 'email' : ($fields['emailField'] ?? 'email'));
         $role = $this->field($source, is_array($source) ? 'role' : ($fields['roleField'] ?? 'role'));
+        $avatar = $this->field($source, is_array($source) ? 'avatar' : ($fields['avatarField'] ?? null));
         if ($name === null) {
             $name = $email ?? __d('cronyx', 'Account');
         }
@@ -609,6 +611,7 @@ class ThemeHelper extends Helper
             'email' => $email,
             'role' => $role,
             'initials' => $this->initials($name),
+            'avatar' => $avatar,
         ];
     }
 

@@ -126,7 +126,7 @@ The layouts read these blocks and view variables:
 | `headerActions` block | `admin` | Icon buttons in the header, before the colour mode switch and user menu |
 | `subtitle` variable | `admin`, `login` | Line below the title |
 | `cronyxToolbar` variable | `admin` | `false` hides the toolbar |
-| `cronyxUser` variable | `admin` | Signed-in user (`name`, `email`, `role`) when the Authentication plugin's `identity` is not used |
+| `cronyxUser` variable | `admin` | Signed-in user (`name`, `email`, `role`, optionally `avatar`: URL of a picture instead of the initials) when the Authentication plugin's `identity` is not used |
 | `hero` block | `default` | Full-width area between navbar and content |
 | `below` block | `login` | Text below the card, e.g. a sign-up link |
 

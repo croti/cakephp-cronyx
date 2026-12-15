@@ -183,7 +183,19 @@ class ThemeHelperTest extends TestCase
             'email' => 'max@example.org',
             'role' => 'Admin',
             'initials' => 'MM',
+            'avatar' => null,
         ], $this->Theme->user());
+    }
+
+    public function testUserAvatar(): void
+    {
+        $this->view->set('cronyxUser', ['name' => 'Max', 'avatar' => '/files/max.jpg']);
+        $this->assertSame('/files/max.jpg', $this->Theme->user()['avatar'] ?? null);
+
+        Configure::write('Cronyx.admin.user.avatarField', 'picture');
+        $identity = new Entity(['name' => 'Erika', 'picture' => '/files/erika.png']);
+        $this->makeHelper((new ServerRequest())->withAttribute('identity', $identity), 'admin');
+        $this->assertSame('/files/erika.png', $this->Theme->user()['avatar'] ?? null);
     }
 
     public function testUserFromIdentityUsesConfiguredFields(): void

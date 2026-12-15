@@ -84,6 +84,8 @@ return [
             'nameField' => 'name',
             'emailField' => 'email',
             'roleField' => 'role',
+            // Field with the URL of a picture; null = initials only.
+            'avatarField' => null,
             // Extra links in the user menu: [['label' => …, 'url' => …, 'icon' => …]]
             'links' => [],
             // Logout URL (sent as POST with CSRF token), or null to hide.
