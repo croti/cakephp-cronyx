@@ -304,8 +304,8 @@ class ThemeHelper extends Helper
 
     /**
      * Flash messages of the page. Rendered as Bootstrap alerts, or with
-     * `Cronyx.sweetalert.enabled` handed to SweetAlert2: then the alerts are
-     * only printed inside <noscript>.
+     * `Cronyx.sweetalert.enabled` and `Cronyx.sweetalert.flash` handed to
+     * SweetAlert2: then the alerts are only printed inside <noscript>.
      *
      * @param string $key Flash key
      * @return string
@@ -317,7 +317,7 @@ class ThemeHelper extends Helper
         $flashHelper = $view->helpers()->has('Flash')
             ? $view->helpers()->get('Flash')
             : $view->loadHelper('Flash');
-        if (!$this->setting('sweetalert.enabled')) {
+        if (!$this->setting('sweetalert.enabled') || !$this->setting('sweetalert.flash')) {
             return (string)$flashHelper->render($key);
         }
 

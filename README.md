@@ -225,18 +225,21 @@ Own extensions are added to the configuration the same way:
 
 ### SweetAlert2 on every page
 
-Pages that load `sweetalert2` already get its dialog for CakePHP's `confirm` option. To use it everywhere, also for flash messages, switch it on:
+Pages that load `sweetalert2` already get its dialog for CakePHP's `confirm` option. To use it everywhere, switch it on:
 
 ```php
 'Cronyx' => [
     'sweetalert' => [
         'enabled' => true,
-        'toast' => ['success', 'info'],   // these close on their own; warnings and errors open a dialog
+        'flash' => false,                 // true: flash messages too
+        'toast' => ['success', 'info'],   // with 'flash': these close on their own; warnings and errors open a dialog
     ],
 ],
 ```
 
-Then SweetAlert2 is loaded on every page, and the layouts hand the flash messages to it instead of printing alerts: dialogs first, then the toasts. Messages set with `'escape' => false` keep their HTML. Without JavaScript the usual alerts are shown. In your own layouts print the messages with `$this->Theme->flash()` instead of `$this->Flash->render()`.
+Then SweetAlert2 is loaded on every page for `confirm` and `Cronyx.alert()`, `Cronyx.confirm()` and `Cronyx.toast()`. Flash messages stay alerts in the page.
+
+With `'flash' => true` the layouts hand the flash messages to SweetAlert2 instead of printing alerts: dialogs first, then the toasts. Messages set with `'escape' => false` keep their HTML. Without JavaScript the usual alerts are shown. In your own layouts print the messages with `$this->Theme->flash()` instead of `$this->Flash->render()`.
 
 ### Rich-text fields
 

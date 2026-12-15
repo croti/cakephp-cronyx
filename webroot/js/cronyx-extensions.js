@@ -409,7 +409,7 @@
   };
 
   /**
-   * Flash messages handed over by the ThemeHelper (Cronyx.sweetalert.enabled).
+   * Flash messages handed over by the ThemeHelper (Cronyx.sweetalert.flash).
    * SweetAlert2 shows one at a time: dialogs first, then the toasts.
    */
   const flash = async () => {

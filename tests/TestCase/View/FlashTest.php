@@ -40,11 +40,13 @@ class FlashTest extends TestCase
     /**
      * @param bool $sweetalert Cronyx.sweetalert.enabled
      * @param list<array<string, mixed>> $messages Flash messages in the session
+     * @param bool $flash Cronyx.sweetalert.flash
      * @return void
      */
-    protected function page(bool $sweetalert, array $messages): void
+    protected function page(bool $sweetalert, array $messages, bool $flash = true): void
     {
         Configure::write('Cronyx.sweetalert.enabled', $sweetalert);
+        Configure::write('Cronyx.sweetalert.flash', $flash);
         CronyxPlugin::loadConfig();
         $session = new Session();
         $session->write('Flash.flash', $messages);
@@ -73,6 +75,15 @@ class FlashTest extends TestCase
         $this->assertStringContainsString('alert-success', $html);
         $this->assertStringNotContainsString('<noscript>', $html);
         $this->assertSame([], $this->Theme->loaded());
+    }
+
+    public function testSweetalertLeavesFlashAloneByDefault(): void
+    {
+        $this->page(true, [$this->message('flash/success', 'Saved')], false);
+
+        $html = $this->Theme->flash();
+        $this->assertStringContainsString('alert-success', $html);
+        $this->assertStringNotContainsString('<noscript>', $html);
     }
 
     public function testSweetalertGetsTheMessages(): void

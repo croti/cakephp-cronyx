@@ -167,13 +167,16 @@ return [
         'options' => [],
     ],
 
-    // SweetAlert2 on every page: flash messages pop up instead of standing in
-    // the page, and every CakePHP `confirm` uses its dialog. Without it, pages
-    // get these dialogs only where they load 'sweetalert2' themselves.
+    // SweetAlert2 on every page: every CakePHP `confirm` and the JavaScript
+    // dialogs (Cronyx.alert/confirm/toast) use it. Without it, pages get these
+    // dialogs only where they load 'sweetalert2' themselves. Flash messages
+    // stay alerts in the page unless 'flash' is true.
     'sweetalert' => [
         'enabled' => false,
-        // Flash types shown as a small notice in the corner that closes on its
-        // own; the other types (warning, error) open a dialog with an OK button.
+        // Also show flash messages with SweetAlert2 instead of in the page.
+        'flash' => false,
+        // With 'flash': types shown as a small notice in the corner that closes
+        // on its own; the other types (warning, error) open a dialog.
         'toast' => ['success', 'info'],
     ],
 ];
