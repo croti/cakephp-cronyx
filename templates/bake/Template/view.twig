@@ -129,7 +129,7 @@ $cell = fn(mixed $value): string => match (true) {
     is_bool($value) => $value ? $this->Theme->badge({{ t|raw }}'Yes'), 'success') : $this->Theme->badge({{ t|raw }}'No')),
     $value instanceof BackedEnum => h(method_exists($value, 'label') ? $value->label() : $value->value),
     is_string($value) => h($this->Text->truncate($value, 60)),
-    default => h($value),
+    default => h((string)$value),
 };
 ?>
 {% endif %}
