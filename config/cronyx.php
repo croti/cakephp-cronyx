@@ -166,4 +166,14 @@ return [
         // Extra options for the editor, e.g. ['toolbar' => …] for TinyMCE.
         'options' => [],
     ],
+
+    // SweetAlert2 on every page: flash messages pop up instead of standing in
+    // the page, and every CakePHP `confirm` uses its dialog. Without it, pages
+    // get these dialogs only where they load 'sweetalert2' themselves.
+    'sweetalert' => [
+        'enabled' => false,
+        // Flash types shown as a small notice in the corner that closes on its
+        // own; the other types (warning, error) open a dialog with an OK button.
+        'toast' => ['success', 'info'],
+    ],
 ];

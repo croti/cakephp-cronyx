@@ -48,7 +48,7 @@ $subtitle = $this->get('subtitle');
                 <?= $this->element('Cronyx.common/brand', ['url' => '/', 'class' => 'cronyx-brand-lg']) ?>
             </div>
 
-            <?= $this->Flash->render() ?>
+            <?= $this->Theme->flash() ?>
 
             <div class="card cronyx-auth-card">
                 <div class="card-body">

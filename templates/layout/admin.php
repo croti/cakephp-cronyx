@@ -47,7 +47,7 @@ $title = $this->fetch('title');
     <?php endif; ?>
 
     <main id="content" class="<?= h($this->Theme->containerClass()) ?> flex-grow-1 py-4">
-        <?= $this->Flash->render() ?>
+        <?= $this->Theme->flash() ?>
         <?= $this->fetch('content') ?>
     </main>
 

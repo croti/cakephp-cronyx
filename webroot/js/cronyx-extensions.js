@@ -408,9 +408,30 @@
     code(root);
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => Cronyx.init());
-  } else {
+  /**
+   * Flash messages handed over by the ThemeHelper (Cronyx.sweetalert.enabled).
+   * SweetAlert2 shows one at a time: dialogs first, then the toasts.
+   */
+  const flash = async () => {
+    const toastTypes = config.flashToast || [];
+    const items = config.flash || [];
+    const isToast = (item) => toastTypes.includes(item.type);
+    const opts = (item) => (item.html ? { text: undefined, html: item.message } : {});
+    for (const item of items.filter((i) => !isToast(i))) {
+      await Cronyx.alert(item.message, item.type, opts(item));
+    }
+    for (const item of items.filter(isToast)) {
+      await Cronyx.toast(item.message, item.type, opts(item));
+    }
+  };
+
+  const start = () => {
     Cronyx.init();
+    flash();
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
   }
 })();

@@ -38,7 +38,7 @@ $title = $this->fetch('title');
     <?= $this->fetch('hero') ?>
 
     <main id="content" class="<?= h($this->Theme->containerClass()) ?> flex-grow-1 py-4 py-lg-5">
-        <?= $this->Flash->render() ?>
+        <?= $this->Theme->flash() ?>
         <?= $this->fetch('content') ?>
     </main>
 

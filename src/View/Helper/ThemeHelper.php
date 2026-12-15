@@ -73,6 +73,13 @@ class ThemeHelper extends Helper
      */
     protected array $printedCss = [];
 
+    /**
+     * Flash messages handed to SweetAlert2 (see flash()).
+     *
+     * @var list<array{type: string, message: string, html: bool}>
+     */
+    protected array $flashMessages = [];
+
     protected const CONTAINERS = ['sm', 'md', 'lg', 'xl', 'xxl', 'fluid'];
 
     /**
@@ -290,6 +297,73 @@ class ThemeHelper extends Helper
             $form = $view->helpers()->get('Form');
             $form->addWidget('richtext', [RichTextWidget::class, '_view']);
         }
+        if ($this->setting('sweetalert.enabled')) {
+            $this->load('sweetalert2');
+        }
+    }
+
+    /**
+     * Flash messages of the page. Rendered as Bootstrap alerts, or with
+     * `Cronyx.sweetalert.enabled` handed to SweetAlert2: then the alerts are
+     * only printed inside <noscript>.
+     *
+     * @param string $key Flash key
+     * @return string
+     */
+    public function flash(string $key = 'flash'): string
+    {
+        $view = $this->getView();
+        /** @var \Cake\View\Helper\FlashHelper $flashHelper */
+        $flashHelper = $view->helpers()->has('Flash')
+            ? $view->helpers()->get('Flash')
+            : $view->loadHelper('Flash');
+        if (!$this->setting('sweetalert.enabled')) {
+            return (string)$flashHelper->render($key);
+        }
+
+        $messages = $view->getRequest()->getSession()->read('Flash.' . $key);
+        $html = (string)$flashHelper->render($key);
+        if (!is_array($messages) || $html === '') {
+            return $html;
+        }
+        foreach ($messages as $message) {
+            if (!is_array($message) || !isset($message['message'])) {
+                continue;
+            }
+            $params = is_array($message['params'] ?? null) ? $message['params'] : [];
+            $this->flashMessages[] = [
+                'type' => $this->flashType($message),
+                'message' => (string)$message['message'],
+                'html' => ($params['escape'] ?? true) === false,
+            ];
+        }
+        $this->load('sweetalert2');
+
+        return '<noscript>' . $html . '</noscript>';
+    }
+
+    /**
+     * SweetAlert2 icon for a flash message: success, error, warning or info.
+     *
+     * @param array<mixed> $message Flash message from the session
+     * @return string
+     */
+    protected function flashType(array $message): string
+    {
+        $element = str_replace('.', '/', (string)($message['element'] ?? ''));
+        $name = strtolower(basename($element));
+        if ($name === 'default' || $name === '') {
+            $class = $message['params']['class'] ?? '';
+            $name = is_array($class) ? implode(' ', $class) : (string)$class;
+        }
+        $types = ['success' => 'success', 'error' => 'error', 'danger' => 'error', 'warning' => 'warning'];
+        foreach ($types as $needle => $type) {
+            if (str_contains($name, $needle)) {
+                return $type;
+            }
+        }
+
+        return 'info';
     }
 
     /**
@@ -399,6 +473,8 @@ class ThemeHelper extends Helper
                 'options' => (object)$this->setting('richtext.options', []),
             ],
             'i18n' => $this->scriptTexts(),
+            'flash' => $this->flashMessages,
+            'flashToast' => array_values((array)$this->setting('sweetalert.toast', [])),
         ];
         $json = (string)json_encode($settings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
