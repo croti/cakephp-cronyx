@@ -33,7 +33,10 @@ Dark, elegant Bootstrap 5 theme for CakePHP 5: a frontend layout for the public 
 composer require croti/cakephp-cronyx
 bin/cake plugin load Cronyx
 bin/cake plugin load BootstrapUI
+bin/cake cronyx install
 ```
+
+`bin/cake cronyx install` asks for the brand name, the primary colour and the routing prefixes of the admin area, then checks what the app still needs (BootstrapUI, the helpers in `AppView`, the theme) and writes them to `config/cronyx.php` of your app, which the plugin reads by itself (`config/app.php` still wins over it). Options answer the questions (`bin/cake cronyx install --help`); `--yes` asks nothing and keeps the current values. Run it again at any time, e.g. after an update.
 
 Let BootstrapUI provide the helpers while Cronyx provides the layouts, in `src/View/AppView.php`:
 

@@ -6,6 +6,7 @@ namespace Cronyx;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\PluginApplicationInterface;
+use Cronyx\Install\AppConfigFile;
 
 /**
  * Cronyx theme plugin.
@@ -62,7 +63,7 @@ class CronyxPlugin extends BasePlugin
         /** @var array<string, mixed> $app */
         $app = (array)Configure::read('Cronyx', []);
 
-        Configure::write('Cronyx', static::merge($defaults, $app));
+        Configure::write('Cronyx', static::merge(static::merge($defaults, AppConfigFile::read()), $app));
     }
 
     /**
