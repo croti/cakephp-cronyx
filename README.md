@@ -278,7 +278,7 @@ The templates are in `templates/bake/` and follow Bake's own structure. To chang
 
 ## Changing layouts and elements
 
-Every layout and element of the theme can be copied into the app and edited there. CakePHP looks in the theme before the app, so add the `CronyxViewTrait` to `src/View/AppView.php` once; it puts the app's copies first:
+Every layout and element of the theme can be copied into the app's `templates/` folder and edited there. CakePHP looks in the theme before the app, so add the `CronyxViewTrait` to `src/View/AppView.php` once; it puts the app's files first:
 
 ```php
 use Cronyx\View\CronyxViewTrait;
@@ -297,12 +297,18 @@ Then copy what you want to change:
 bin/cake cronyx copy                          # list all files
 bin/cake cronyx copy element/frontend/footer  # one file
 bin/cake cronyx copy element/components       # a whole folder
-bin/cake cronyx copy layout/admin --force     # overwrite an earlier copy
+bin/cake cronyx copy layout/admin --force     # overwrite a file the app has already
 ```
 
-The copies go to `templates/plugin/Cronyx/` with the same paths, for example `templates/plugin/Cronyx/element/frontend/footer.php`, and are used from then on instead of the theme's. Files you did not copy still come from the theme, so updates of Cronyx reach them. Without `--force` an existing copy is kept. To go back to the theme's version, delete the copy.
+A copy keeps its path, so `element/frontend/footer` becomes `templates/element/frontend/footer.php`, and is used from then on instead of the theme's file. Files you did not copy still come from the theme, so updates of Cronyx reach them. Without `--force` an existing file is kept. To go back to the theme's version, delete the copy.
 
-You can also create the files by hand: any file below `templates/plugin/Cronyx/` with the same path as one in the theme's `templates/` replaces it.
+**Files of the app skeleton.** A new CakePHP app ships its own `templates/layout/default.php`, `templates/layout/error.php`, `templates/Error/error400.php` and `templates/Error/error500.php`. With the trait these replace the theme's files of the same name, so the frontend and the error pages lose the Cronyx look. `bin/cake cronyx copy` marks such files in its list with *(the app's file is used)*. Delete them, or overwrite them with the theme's version:
+
+```bash
+bin/cake cronyx copy layout/default --force
+```
+
+Templates of other plugins, such as the flash messages of BootstrapUI, still go to `templates/plugin/<Plugin>/` and win over the theme as well.
 
 ## Translations
 

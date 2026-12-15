@@ -13,7 +13,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * App copies in templates/plugin/Cronyx/ come before the theme.
+ * App copies in templates/ come before the theme.
  */
 class CronyxViewTraitTest extends TestCase
 {
@@ -23,8 +23,8 @@ class CronyxViewTraitTest extends TestCase
     {
         parent::setUp();
         $this->app = TMP . 'override-app' . DS . 'templates' . DS;
-        $this->write('plugin/Cronyx/element/common/brand.php', 'APP BRAND');
-        $this->write('plugin/Cronyx/layout/default.php', 'APP LAYOUT <?= $this->fetch(\'content\') ?>');
+        $this->write('element/common/brand.php', 'APP BRAND');
+        $this->write('layout/default.php', 'APP LAYOUT <?= $this->fetch(\'content\') ?>');
         $this->write('Pages/home.php', 'HOME');
         Configure::write('App.paths.templates', [$this->app]);
     }

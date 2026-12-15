@@ -62,7 +62,7 @@ class CopyCommandTest extends TestCase
 
     protected function target(string $file): string
     {
-        return $this->app . 'plugin' . DS . 'Cronyx' . DS . str_replace('/', DS, $file);
+        return $this->app . str_replace('/', DS, $file);
     }
 
     public function testListsTheTemplates(): void
@@ -72,6 +72,18 @@ class CopyCommandTest extends TestCase
         $this->assertStringContainsString('element/frontend/footer', $output);
         $this->assertStringContainsString('layout/admin', $output);
         $this->assertStringNotContainsString('bake/', $output);
+        $this->assertStringNotContainsString('(the app\'s file is used)', $output);
+    }
+
+    public function testMarksFilesTheAppHasAlready(): void
+    {
+        mkdir($this->app . 'layout');
+        file_put_contents($this->app . 'layout' . DS . 'default.php', 'SKELETON');
+
+        $this->exec([]);
+
+        $this->assertStringContainsString("layout/default  (the app's file is used)", $this->out->output());
+        $this->assertStringNotContainsString("layout/admin  (the app's file is used)", $this->out->output());
     }
 
     public function testCopiesAFile(): void

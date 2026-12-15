@@ -10,13 +10,15 @@ use Cake\Utility\Inflector;
  * Lets the app override the theme's templates.
  *
  * CakePHP looks into a theme before the app, so a copy of a theme file in the
- * app would never be used. With this trait in `AppView` the app's
- * `templates/plugin/Cronyx/` folder comes first:
+ * app would never be used. With this trait in `AppView` the app's own
+ * `templates/` folder comes first, so a file there with the same path as one
+ * of the theme replaces it:
  *
- *     templates/plugin/Cronyx/layout/default.php
- *     templates/plugin/Cronyx/element/frontend/footer.php
+ *     templates/layout/default.php
+ *     templates/element/frontend/footer.php
  *
- * `bin/cake cronyx copy <file>` puts a theme file there to edit it.
+ * `bin/cake cronyx copy <file>` puts a theme file there to edit it. Templates
+ * of other plugins are looked up in `templates/plugin/<Plugin>/` first.
  */
 trait CronyxViewTrait
 {
@@ -37,12 +39,12 @@ trait CronyxViewTrait
         $theme = Inflector::camelize($this->theme);
         $overrides = [];
         foreach (App::path('templates') as $templatePath) {
-            $dir = $templatePath . 'plugin' . DIRECTORY_SEPARATOR . $theme . DIRECTORY_SEPARATOR;
-            if ($plugin !== null && $plugin !== $theme) {
-                $dir .= 'plugin' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $plugin)
-                    . DIRECTORY_SEPARATOR;
+            if ($plugin === null || $plugin === $theme) {
+                $overrides[] = $templatePath;
+            } else {
+                $overrides[] = $templatePath . 'plugin' . DIRECTORY_SEPARATOR
+                    . str_replace('/', DIRECTORY_SEPARATOR, $plugin) . DIRECTORY_SEPARATOR;
             }
-            $overrides[] = $dir;
         }
 
         return array_values(array_unique(array_merge($overrides, $paths)));

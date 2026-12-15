@@ -21,8 +21,8 @@ use RecursiveIteratorIterator;
  *     bin/cake cronyx copy element/frontend/footer  copies one file
  *     bin/cake cronyx copy element/components       copies a folder
  *
- * The copies go to the app's `templates/plugin/Cronyx/`, which is used
- * before the theme when `AppView` uses `Cronyx\View\CronyxViewTrait`.
+ * The copies go to the same path in the app's `templates/` folder, which is
+ * used before the theme when `AppView` uses `Cronyx\View\CronyxViewTrait`.
  */
 class CopyCommand extends Command
 {
@@ -69,14 +69,22 @@ class CopyCommand extends Command
     public function execute(Arguments $args, ConsoleIo $io): int
     {
         $source = rtrim(Plugin::templatePath('Cronyx'), '/\\') . DIRECTORY_SEPARATOR;
-        $target = App::path('templates')[0] . 'plugin' . DIRECTORY_SEPARATOR . 'Cronyx' . DIRECTORY_SEPARATOR;
+        $target = App::path('templates')[0];
         $files = $this->templates($source);
 
         $name = $args->getArgument('template');
         if ($name === null || $name === '') {
             $io->out('Templates of the Cronyx theme (copy with: bin/cake cronyx copy <name>):');
+            $mine = false;
             foreach ($files as $file) {
-                $io->out('  ' . substr($file, 0, -4));
+                $exists = is_file($target . str_replace('/', DIRECTORY_SEPARATOR, $file));
+                $mine = $mine || $exists;
+                $io->out('  ' . substr($file, 0, -4) . ($exists ? '  (the app\'s file is used)' : ''));
+            }
+            if ($mine) {
+                $io->out('');
+                $io->out('Files marked are in the app\'s templates/ already and replace the theme\'s.');
+                $io->out('Delete them to use the theme again, or overwrite them with --force.');
             }
 
             return static::CODE_SUCCESS;
