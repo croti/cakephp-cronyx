@@ -266,7 +266,7 @@ With [CakePHP Bake](https://github.com/cakephp/bake) installed, Cronyx can gener
 bin/cake bake template Posts --theme Cronyx --prefix Admin
 ```
 
-Add `--force` to overwrite existing files. The pages are meant for the `admin` layout, so use them below the `Admin` prefix or set the layout in the controller; the prefix does not change the generated code, only where the files go.
+Existing files are kept: for each one Bake asks *Do you want to overwrite?* and skips it unless you answer `y` (or `a` for all). Do not add Bake's `--force` option, it overwrites them without asking. The pages are meant for the `admin` layout, so use them below the `Admin` prefix or set the layout in the controller; the prefix does not change the generated code, only where the files go.
 
 - **index:** a card with a sortable table, boolean values as badges, the display field as link, icon buttons to view, edit and delete (with the themed confirm dialog), pagination with a counter, and an empty state when there are no records.
 - **view:** the fields as a description list, related records as tables in cards, and the actions in the toolbar.
