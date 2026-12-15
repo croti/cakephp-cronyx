@@ -695,12 +695,69 @@ dl.row > dd:empty::before {
 .cronyx-mega-links {
     margin: 0;
 }
+/* Teaser card beside the columns (below them on small screens). */
+.cronyx-mega-teaser {
+    margin-top: 1rem;
+}
+.cronyx-mega .cronyx-mega-teaser-card {
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    white-space: normal;
+    background: var(--bs-tertiary-bg);
+    border: var(--bs-border-width) solid var(--bs-border-color-translucent);
+    border-radius: var(--bs-border-radius-lg);
+    color: var(--bs-body-color);
+}
+.cronyx-mega a.cronyx-mega-teaser-card:hover,
+.cronyx-mega a.cronyx-mega-teaser-card:focus-visible {
+    background: var(--bs-secondary-bg);
+}
+.cronyx-mega a.cronyx-mega-teaser-card.active {
+    border-color: var(--bs-primary-border-subtle);
+}
+.cronyx-mega-teaser-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+.cronyx-mega-teaser-body {
+    display: block;
+    padding: 0.75rem 1rem 1rem;
+}
+.cronyx-mega-teaser-title {
+    display: block;
+    font-weight: 600;
+    color: var(--bs-emphasis-color);
+}
+.cronyx-mega-teaser-text {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--bs-secondary-color);
+}
 @media (min-width: 992px) {
     .cronyx-navbar .cronyx-mega {
         left: 50%;
         min-width: min(46rem, calc(100vw - 2rem));
         max-width: calc(100vw - 2rem);
         transform: translateX(-50%);
+    }
+    .cronyx-navbar .cronyx-mega-has-teaser {
+        min-width: min(60rem, calc(100vw - 2rem));
+    }
+    .cronyx-mega-body {
+        display: flex;
+        gap: 1.5rem;
+    }
+    .cronyx-mega-columns {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .cronyx-mega-teaser {
+        flex: 0 0 16rem;
+        margin-top: 0;
     }
     .cronyx-navbar .cronyx-mega-full {
         left: 0;

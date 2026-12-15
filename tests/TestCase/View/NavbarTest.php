@@ -73,7 +73,7 @@ class NavbarTest extends TestCase
         $this->assertStringContainsString('data-bs-auto-close="outside"', $html);
         $this->assertStringContainsString('<div class="dropdown-menu cronyx-mega">', $html);
         $this->assertStringContainsString('cronyx-mega-overview active', $html, 'The top item links to itself');
-        $this->assertStringContainsString('<div class="row row-cols-1 g-3 row-cols-md-2">', $html, 'Two columns found');
+        $this->assertStringContainsString('<div class="cronyx-mega-columns row row-cols-1 g-3 row-cols-md-2">', $html, 'Two columns found');
         $this->assertStringContainsString('<p class="cronyx-mega-heading"><a href="/clothes" class="active">Clothes</a></p>', $html);
         $this->assertStringContainsString(
             '<span class="cronyx-icon-tile cronyx-icon-tile-sm bg-success-subtle text-success-emphasis" aria-hidden="true"><i class="bi bi-tag"></i></span>',
@@ -93,6 +93,32 @@ class NavbarTest extends TestCase
         $this->assertStringContainsString('<li class="nav-item dropdown cronyx-mega-item position-static">', $html);
         $this->assertStringContainsString('<div class="dropdown-menu cronyx-mega cronyx-mega-full">', $html);
         $this->assertStringContainsString('row row-cols-1 g-3 row-cols-md-2 row-cols-lg-4', $html);
+    }
+
+    public function testMegaMenuTeaser(): void
+    {
+        $menu = $this->shop();
+        $menu[1]['children'][] = [
+            'label' => 'Summer', 'url' => '/summer', 'teaser' => true, 'image' => '/img/summer.jpg',
+            'description' => 'New <colours>', 'badge' => 'new',
+        ];
+        $html = $this->render($menu, '/summer');
+
+        $this->assertStringContainsString('<div class="dropdown-menu cronyx-mega cronyx-mega-has-teaser">', $html);
+        $this->assertStringContainsString(
+            '<aside class="cronyx-mega-teaser"><a class="dropdown-item cronyx-mega-teaser-card active" href="/summer" aria-current="page">'
+            . '<img class="cronyx-mega-teaser-image" src="/img/summer.jpg" alt="" loading="lazy">'
+            . '<span class="cronyx-mega-teaser-body"><span class="cronyx-mega-teaser-title">Summer'
+            . ' <span class="badge bg-primary-subtle text-primary-emphasis">new</span></span>'
+            . '<span class="cronyx-mega-teaser-text">New &lt;colours&gt;</span></span></a></aside>',
+            $html,
+        );
+        $this->assertSame(1, substr_count($html, '>Summer'), 'The teaser is no column link');
+
+        $menu[1]['children'][4]['image'] = 'javascript:alert(1)';
+        $html = $this->render($menu);
+        $this->assertStringNotContainsString('<img', $html, 'Other schemes are dropped');
+        $this->assertStringContainsString('cronyx-mega-teaser-card', $html);
     }
 
     public function testPlainDropdownStays(): void

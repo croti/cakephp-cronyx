@@ -215,5 +215,23 @@ class MenuHelperTest extends TestCase
         $this->assertNull($items[1]['columns']);
         $this->assertNull($items[1]['megaWidth']);
         $this->assertFalse($items[2]['mega']);
+        $this->assertFalse($items[2]['teaser']);
+        $this->assertNull($items[2]['image']);
+    }
+
+    public function testTeaserImage(): void
+    {
+        $items = $this->helper('/x')->normalize([
+            ['label' => 'A', 'url' => '/a', 'teaser' => true, 'image' => ' https://cdn.example.org/a.jpg '],
+            ['label' => 'B', 'url' => '/b', 'image' => '/img/b.jpg'],
+            ['label' => 'C', 'url' => '/c', 'image' => 'javascript:alert(1)'],
+            ['label' => 'D', 'url' => '/d', 'image' => 'data:image/png;base64,AAA'],
+        ]);
+
+        $this->assertTrue($items[0]['teaser']);
+        $this->assertSame('https://cdn.example.org/a.jpg', $items[0]['image']);
+        $this->assertSame('/img/b.jpg', $items[1]['image']);
+        $this->assertNull($items[2]['image']);
+        $this->assertNull($items[3]['image']);
     }
 }

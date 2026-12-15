@@ -27,6 +27,8 @@ use Cake\View\Helper;
  *         'mega' => true,                   // frontend navbar: mega menu panel
  *         'columns' => 3,                   // its columns (2–4, default: as found)
  *         'megaWidth' => 'full',            // full navbar width (default: as needed)
+ *         'teaser' => true,                 // child of a mega menu: card beside the columns
+ *         'image' => '/img/teaser.jpg',     // image of the teaser card (URL)
  *     ]
  *
  * `['divider' => true]` inside children renders a separator; an item
@@ -131,6 +133,8 @@ class MenuHelper extends Helper
                 'mega' => !empty($item['mega']) && $children !== [],
                 'columns' => $columns,
                 'megaWidth' => ($item['megaWidth'] ?? null) === 'full' ? 'full' : null,
+                'teaser' => !empty($item['teaser']),
+                'image' => $this->imageUrl($item['image'] ?? null),
             ];
         }
 
@@ -200,6 +204,26 @@ class MenuHelper extends Helper
         }
 
         return $this->normalizePath((string)strtok($url, '?#'));
+    }
+
+    /**
+     * An image address as given (a URL or path the page can load), or null
+     * for anything empty or with a scheme other than http(s).
+     *
+     * @param mixed $image Configured image
+     * @return string|null
+     */
+    protected function imageUrl(mixed $image): ?string
+    {
+        if (!is_string($image) || trim($image) === '') {
+            return null;
+        }
+        $image = trim($image);
+        if (preg_match('/^[a-z][a-z0-9+.\-]*:/i', $image) && !preg_match('#^https?://#i', $image)) {
+            return null;
+        }
+
+        return $image;
     }
 
     /**

@@ -188,7 +188,7 @@ The options of each component are documented at the top of its element in `templ
 
 Menus come from `Cronyx.menus` (`frontend`, `admin`): label, url, icon, description, badge, children (any depth), `header` and `divider` entries. Dropdown entries without a URL become section headings; deeper levels are indented.
 
-A top item of the `frontend` menu with `'mega' => true` opens a mega menu: a wide panel whose columns are its children. A child with children of its own becomes a column headed by it; children without children share a column without heading. Links show their icon as a tile (in `tone`), the badge and the description. `'columns' => 2…4` fixes the number of columns (default: as many as found, up to 4), `'megaWidth' => 'full'` spans the whole navbar:
+A top item of the `frontend` menu with `'mega' => true` opens a mega menu: a wide panel whose columns are its children. A child with children of its own becomes a column headed by it; children without children share a column without heading. Links show their icon as a tile (in `tone`), the badge and the description. `'columns' => 2…4` fixes the number of columns (default: as many as found, up to 4), `'megaWidth' => 'full'` spans the whole navbar. A child with `'teaser' => true` is shown as a card beside the columns instead, with `'image'` (a URL or path the page can load), label, badge and description:
 
 ```php
 ['label' => 'Products', 'url' => '/products', 'mega' => true, 'columns' => 3, 'children' => [
@@ -196,6 +196,7 @@ A top item of the `frontend` menu with `'mega' => true` opens a mega menu: a wid
         ['label' => 'Editor', 'url' => '/editor', 'icon' => 'pencil', 'description' => 'Write together'],
     ]],
     ['label' => 'Pricing', 'url' => '/pricing'],
+    ['label' => 'New: Teams', 'url' => '/teams', 'teaser' => true, 'image' => '/img/teams.jpg', 'description' => 'Work together'],
 ]],
 ```
 
