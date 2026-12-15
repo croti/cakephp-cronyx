@@ -271,9 +271,9 @@ bin/cake bake template Posts --theme Cronyx --prefix Admin
 
 Existing files are kept: for each one Bake asks *Do you want to overwrite?* and skips it unless you answer `y` (or `a` for all). Do not add Bake's `--force` option, it overwrites them without asking. The pages are meant for the `admin` layout, so use them below the `Admin` prefix or set the layout in the controller; the prefix does not change the generated code, only where the files go.
 
-- **index:** a card with a sortable table, boolean values as badges, the display field as link, icon buttons to view, edit and delete (with the themed confirm dialog), pagination with a counter, and an empty state when there are no records.
-- **view:** the fields as a description list, related records as tables in cards, and the actions in the toolbar.
-- **add** and **edit:** the form in a card; *Cancel*, *Delete* and *Save* sit in the toolbar. Booleans become switches, text fields get more rows.
+- **index:** a card with a sortable table. Foreign keys show the linked record under the name of the association, booleans become badges, the display field links to the record, and long text columns are shortened. Icon buttons view, edit and delete; the delete question names the record and uses the themed confirm dialog. Below the table are a counter and, from two pages on, the pagination. With no records you get an empty state.
+- **view:** two cards side by side. The fields are on the left; the id, the switches and the dates are on the right. Related records follow as tables in cards, titled with the association name (*Child Categories*, *Tags*), with yes/no badges and links.
+- **add** and **edit:** the fields in a card, with *Cancel* and *Save* also at its foot; the switches, and when editing the timestamps, sit in a narrow card next to it. Every control gets its label through `__()`, so the form can be translated as well. *Cancel*, *Delete* and *Save* sit in the toolbar too, and the breadcrumbs of *edit* lead back to the record.
 
 Titles, breadcrumbs and buttons use the `title` and `actions` blocks of the admin layout. Texts go through `__()`, or `__d()` with the plugin name when you bake for a plugin, so they land in your translation files.
 

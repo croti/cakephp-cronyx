@@ -4,15 +4,33 @@
 #}
 {% set t = useDomain ? "__d('" ~ plugin ~ "', " : '__(' %}
 {% set fields = Bake.filterFields(fields, schema, modelObject) %}
-$this->assign('title', {{ t|raw }}'{{ action|humanize }} {{ singularHumanName }}'));
+{% set isEdit = 'add' not in action %}
+{% set timestamps = fields|filter(f => f in ['created', 'modified', 'updated']) %}
+{% set switches = fields|filter(f => f not in primaryKey and keyFields[f] is not defined and Bake.columnData(f, schema).type == 'boolean') %}
+{% set formId = singularVar|dasherize ~ '-form' %}
+{# Labels go through __() so that the form can be translated. #}
+{% set labels = {} %}
+{% for field in fields %}
+    {%~ set label = keyFields[field] is defined ? keyFields[field]|underscore|singularize : (field ends with '_id' ? field|slice(0, -3) : field) %}
+    {%~ set labels = labels|merge({(field): label|humanize}) %}
+{% endfor %}
+{% if isEdit %}
+$this->assign('title', {{ t|raw }}'Edit {{ singularHumanName }}'));
 $this->Breadcrumbs
     ->add({{ t|raw }}'{{ pluralHumanName }}'), ['action' => 'index'])
-    ->add({{ t|raw }}'{{ action|humanize }}'));
+    ->add((string)${{ singularVar }}->{{ displayField }}, ['action' => 'view', ${{ singularVar }}->{{ primaryKey[0] }}])
+    ->add({{ t|raw }}'Edit'));
+{% else %}
+$this->assign('title', {{ t|raw }}'New {{ singularHumanName }}'));
+$this->Breadcrumbs
+    ->add({{ t|raw }}'{{ pluralHumanName }}'), ['action' => 'index'])
+    ->add({{ t|raw }}'New'));
+{% endif %}
 $this->Theme->load('sweetalert2');
 ?>
 <?php $this->start('actions'); ?>
 <?= $this->Html->link({{ t|raw }}'Cancel'), ['action' => 'index'], ['class' => 'btn btn-soft']) ?>
-{% if 'add' not in action %}
+{% if isEdit %}
 <?= $this->Form->postLink(
     '<i class="bi bi-trash" aria-hidden="true"></i> ' . h({{ t|raw }}'Delete')),
     ['action' => 'delete', ${{ singularVar }}->{{ primaryKey[0] }}],
@@ -20,49 +38,71 @@ $this->Theme->load('sweetalert2');
         'method' => 'delete',
         'class' => 'btn btn-outline-danger',
         'escapeTitle' => false,
-        'confirm' => {{ t|raw }}'Are you sure you want to delete # {0}?', ${{ singularVar }}->{{ primaryKey[0] }}),
-    ]
+        'confirm' => {{ t|raw }}'Delete {0}? This cannot be undone.', (string)${{ singularVar }}->{{ displayField }}),
+    ],
 ) ?>
 {% endif %}
-<button type="submit" form="{{ singularVar|dasherize }}-form" class="btn btn-primary"><?= {{ t|raw }}'Save') ?></button>
+<button type="submit" form="{{ formId }}" class="btn btn-primary"><?= {{ t|raw }}'Save') ?></button>
 <?php $this->end(); ?>
 <?php if ($this->Theme->area() !== 'admin') : ?>
-<?= $this->Theme->component('page_header', ['actions' => $this->fetch('actions')]) ?>
+    <?= $this->Theme->component('page_header', ['actions' => $this->fetch('actions')]) ?>
 <?php endif; ?>
 
-<div class="card">
-    <div class="card-body">
-        <?= $this->Form->create(${{ singularVar }}, ['id' => '{{ singularVar|dasherize }}-form']) ?>
-        <?php
+<?= $this->Form->create(${{ singularVar }}, ['id' => '{{ formId }}']) ?>
+<div class="row g-4">
+    <div class="{{ switches or (isEdit and timestamps) ? 'col-lg-8' : 'col-xl-8' }}">
+        <div class="card">
+            <div class="card-body">
+                <?php
 {% for field in fields %}
-    {%~ if field not in primaryKey %}
+    {%~ if field not in primaryKey and field not in switches and field not in timestamps %}
+        {%~ set fieldData = Bake.columnData(field, schema) %}
         {%~ if keyFields[field] is defined %}
-            {%~ set fieldData = Bake.columnData(field, schema) %}
             {%~ if fieldData.null %}
-        echo $this->Form->control('{{ field }}', ['options' => ${{ keyFields[field] }}, 'empty' => true]);
+                echo $this->Form->control('{{ field }}', ['label' => {{ t|raw }}'{{ labels[field] }}'), 'options' => ${{ keyFields[field] }}, 'empty' => true]);
             {%~ else %}
-        echo $this->Form->control('{{ field }}', ['options' => ${{ keyFields[field] }}]);
+                echo $this->Form->control('{{ field }}', ['label' => {{ t|raw }}'{{ labels[field] }}'), 'options' => ${{ keyFields[field] }}]);
             {%~ endif %}
-        {%~ elseif field not in ['created', 'modified', 'updated'] %}
-            {%~ set fieldData = Bake.columnData(field, schema) %}
-            {%~ if fieldData.type == 'boolean' %}
-        echo $this->Form->control('{{ field }}', ['switch' => true]);
-            {%~ elseif fieldData.type == 'text' %}
-        echo $this->Form->control('{{ field }}', ['rows' => 6]);
-            {%~ elseif fieldData.type in ['date', 'datetime', 'time'] and fieldData.null %}
-        echo $this->Form->control('{{ field }}', ['empty' => true]);
-            {%~ else %}
-        echo $this->Form->control('{{ field }}');
-            {%~ endif %}
+        {%~ elseif fieldData.type == 'text' %}
+                echo $this->Form->control('{{ field }}', ['label' => {{ t|raw }}'{{ labels[field] }}'), 'rows' => 6]);
+        {%~ elseif fieldData.type in ['date', 'datetime', 'time'] and fieldData.null %}
+                echo $this->Form->control('{{ field }}', ['label' => {{ t|raw }}'{{ labels[field] }}'), 'empty' => true]);
+        {%~ else %}
+                echo $this->Form->control('{{ field }}', ['label' => {{ t|raw }}'{{ labels[field] }}')]);
         {%~ endif %}
     {%~ endif %}
 {% endfor %}
 {% if associations.BelongsToMany is defined %}
     {%~ for assocName, assocData in associations.BelongsToMany %}
-        echo $this->Form->control('{{ assocData.property }}._ids', ['options' => ${{ assocData.variable }}]);
+                echo $this->Form->control('{{ assocData.property }}._ids', ['label' => {{ t|raw }}'{{ assocName|underscore|humanize }}'), 'options' => ${{ assocData.variable }}]);
     {%~ endfor %}
 {% endif %}
-        ?>
-        <?= $this->Form->end() ?>
+                ?>
+            </div>
+            <div class="card-footer d-flex justify-content-end gap-2">
+                <?= $this->Html->link({{ t|raw }}'Cancel'), ['action' => 'index'], ['class' => 'btn btn-soft']) ?>
+                <?= $this->Form->button({{ t|raw }}'Save'), ['class' => 'btn btn-primary']) ?>
+            </div>
+        </div>
     </div>
+{% if switches or (isEdit and timestamps) %}
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+    {%~ for field in switches %}
+                <?= $this->Form->control('{{ field }}', ['label' => {{ t|raw }}'{{ labels[field] }}'), 'switch' => true]) ?>
+    {%~ endfor %}
+    {%~ if isEdit and timestamps %}
+                <dl class="small mb-0{{ switches ? ' mt-3 pt-3 border-top' : '' }}">
+        {%~ for field in timestamps %}
+                    <dt class="text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+                    <dd><?= h(${{ singularVar }}->{{ field }}) ?></dd>
+        {%~ endfor %}
+                </dl>
+    {%~ endif %}
+            </div>
+        </div>
+    </div>
+{% endif %}
 </div>
+<?= $this->Form->end() ?>

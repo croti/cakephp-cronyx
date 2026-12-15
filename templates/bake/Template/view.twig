@@ -23,7 +23,7 @@ $this->Theme->load('sweetalert2');
 <?= $this->Html->link(
     '<i class="bi bi-pencil" aria-hidden="true"></i> ' . h({{ t|raw }}'Edit {{ singularHumanName }}')),
     ['action' => 'edit', {{ pK|raw }}],
-    ['class' => 'btn btn-primary', 'escape' => false]
+    ['class' => 'btn btn-primary', 'escape' => false],
 ) ?>
 <?= $this->Form->postLink(
     '<i class="bi bi-trash" aria-hidden="true"></i> ' . h({{ t|raw }}'Delete {{ singularHumanName }}')),
@@ -32,93 +32,118 @@ $this->Theme->load('sweetalert2');
         'method' => 'delete',
         'class' => 'btn btn-outline-danger',
         'escapeTitle' => false,
-        'confirm' => {{ t|raw }}'Are you sure you want to delete # {0}?', {{ pK|raw }}),
-    ]
+        'confirm' => {{ t|raw }}'Delete {0}? This cannot be undone.', (string)${{ singularVar }}->{{ displayField }}),
+    ],
 ) ?>
 <?php $this->end(); ?>
 <?php if ($this->Theme->area() !== 'admin') : ?>
-<?= $this->Theme->component('page_header', ['actions' => $this->fetch('actions')]) ?>
+    <?= $this->Theme->component('page_header', ['actions' => $this->fetch('actions')]) ?>
 <?php endif; ?>
 
-<div class="card mb-4">
-    <div class="card-body">
-        <dl class="row mb-0">
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-body">
+                <dl class="row mb-0">
 {% if groupedFields['string'] %}
     {%~ for field in groupedFields['string'] %}
         {%~ if associationFields[field] is defined %}
             {%~ set details = associationFields[field] %}
-            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ details.property|humanize }}') ?></dt>
-            <dd class="col-sm-9"><?= ${{ singularVar }}->hasValue('{{ details.property }}') ? $this->Html->link(${{ singularVar }}->{{ details.property }}->{{ details.displayField }}, ['controller' => '{{ details.controller }}', 'action' => 'view', ${{ singularVar }}->{{ details.property }}->{{ details.primaryKey[0] }}]) : '' ?></dd>
+                    <dt class="col-sm-4 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ details.property|humanize }}') ?></dt>
+                    <dd class="col-sm-8"><?= ${{ singularVar }}->hasValue('{{ details.property }}') ? $this->Html->link((string)${{ singularVar }}->{{ details.property }}->{{ details.displayField }}, ['controller' => '{{ details.controller }}', 'action' => 'view', ${{ singularVar }}->{{ details.property }}->{{ details.primaryKey[0] }}]) : '<span class="text-body-tertiary">–</span>' ?></dd>
         {%~ else %}
-            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
-            <dd class="col-sm-9"><?= h(${{ singularVar }}->{{ field }}) ?></dd>
+                    <dt class="col-sm-4 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+                    <dd class="col-sm-8"><?= h(${{ singularVar }}->{{ field }}) ?></dd>
         {%~ endif %}
     {%~ endfor %}
 {% endif %}
 {% if associations.HasOne %}
     {%~ for alias, details in associations.HasOne %}
-            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ alias|underscore|singularize|humanize }}') ?></dt>
-            <dd class="col-sm-9"><?= ${{ singularVar }}->hasValue('{{ details.property }}') ? $this->Html->link(${{ singularVar }}->{{ details.property }}->{{ details.displayField }}, ['controller' => '{{ details.controller }}', 'action' => 'view', ${{ singularVar }}->{{ details.property }}->{{ details.primaryKey[0] }}]) : '' ?></dd>
-    {%~ endfor %}
-{% endif %}
-{% if groupedFields.number %}
-    {%~ for field in groupedFields.number %}
-            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
-        {%~ set columnData = Bake.columnData(field, schema) %}
-        {%~ if columnData.null %}
-            <dd class="col-sm-9"><?= ${{ singularVar }}->{{ field }} === null ? '' : $this->Number->format(${{ singularVar }}->{{ field }}) ?></dd>
-        {%~ else %}
-            <dd class="col-sm-9"><?= $this->Number->format(${{ singularVar }}->{{ field }}) ?></dd>
-        {%~ endif %}
+                    <dt class="col-sm-4 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ alias|underscore|singularize|humanize }}') ?></dt>
+                    <dd class="col-sm-8"><?= ${{ singularVar }}->hasValue('{{ details.property }}') ? $this->Html->link((string)${{ singularVar }}->{{ details.property }}->{{ details.displayField }}, ['controller' => '{{ details.controller }}', 'action' => 'view', ${{ singularVar }}->{{ details.property }}->{{ details.primaryKey[0] }}]) : '<span class="text-body-tertiary">–</span>' ?></dd>
     {%~ endfor %}
 {% endif %}
 {% if groupedFields.enum %}
     {%~ for field in groupedFields.enum %}
-            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+                    <dt class="col-sm-4 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
         {%~ set columnData = Bake.columnData(field, schema) %}
         {%~ set supportsLabel = Bake.enumSupportsLabel(field, schema) %}
         {%~ if columnData.null %}
-            <dd class="col-sm-9"><?= ${{ singularVar }}->{{ field }} === null ? '' : h(${{ singularVar }}->{{ field }}->{% if supportsLabel %}label(){% else %}value{% endif %}) ?></dd>
+                    <dd class="col-sm-8"><?= ${{ singularVar }}->{{ field }} === null ? '' : h(${{ singularVar }}->{{ field }}->{% if supportsLabel %}label(){% else %}value{% endif %}) ?></dd>
         {%~ else %}
-            <dd class="col-sm-9"><?= h(${{ singularVar }}->{{ field }}->{% if supportsLabel %}label(){% else %}value{% endif %}) ?></dd>
+                    <dd class="col-sm-8"><?= h(${{ singularVar }}->{{ field }}->{% if supportsLabel %}label(){% else %}value{% endif %}) ?></dd>
         {%~ endif %}
     {%~ endfor %}
 {% endif %}
-{% if groupedFields.date %}
-    {%~ for field in groupedFields.date %}
-            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
-            <dd class="col-sm-9"><?= h(${{ singularVar }}->{{ field }}) ?></dd>
-    {%~ endfor %}
-{% endif %}
-{% if groupedFields.boolean %}
-    {%~ for field in groupedFields.boolean %}
-            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
-            <dd class="col-sm-9"><?= ${{ singularVar }}->{{ field }} ? $this->Theme->badge({{ t|raw }}'Yes'), 'success') : $this->Theme->badge({{ t|raw }}'No')) ?></dd>
+{% if groupedFields.number %}
+    {%~ for field in groupedFields.number|filter(f => f not in primaryKey) %}
+                    <dt class="col-sm-4 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+        {%~ set columnData = Bake.columnData(field, schema) %}
+        {%~ if columnData.null %}
+                    <dd class="col-sm-8"><?= ${{ singularVar }}->{{ field }} === null ? '' : $this->Number->format(${{ singularVar }}->{{ field }}) ?></dd>
+        {%~ else %}
+                    <dd class="col-sm-8"><?= $this->Number->format(${{ singularVar }}->{{ field }}) ?></dd>
+        {%~ endif %}
     {%~ endfor %}
 {% endif %}
 {% if groupedFields.text %}
     {%~ for field in groupedFields.text %}
-            <dt class="col-sm-3 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
-            <dd class="col-sm-9"><?= $this->Text->autoParagraph(h(${{ singularVar }}->{{ field }})) ?></dd>
+                    <dt class="col-sm-4 text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+                    <dd class="col-sm-8"><?= $this->Text->autoParagraph(h(${{ singularVar }}->{{ field }})) ?></dd>
     {%~ endfor %}
 {% endif %}
-        </dl>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <dl class="mb-0">
+{% for field in primaryKey %}
+                    <dt class="small text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+                    <dd><?= h(${{ singularVar }}->{{ field }}) ?></dd>
+{% endfor %}
+{% if groupedFields.boolean %}
+    {%~ for field in groupedFields.boolean %}
+                    <dt class="small text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+                    <dd><?= ${{ singularVar }}->{{ field }} ? $this->Theme->badge({{ t|raw }}'Yes'), 'success') : $this->Theme->badge({{ t|raw }}'No')) ?></dd>
+    {%~ endfor %}
+{% endif %}
+{% if groupedFields.date %}
+    {%~ for field in groupedFields.date %}
+                    <dt class="small text-body-secondary fw-normal"><?= {{ t|raw }}'{{ field|humanize }}') ?></dt>
+                    <dd><?= h(${{ singularVar }}->{{ field }}) ?></dd>
+    {%~ endfor %}
+{% endif %}
+                </dl>
+            </div>
+        </div>
     </div>
 </div>
 {% set relations = associations.BelongsToMany|merge(associations.HasMany) %}
+{% if relations %}
+<?php
+// Cells of the related tables: yes/no badges for booleans, text otherwise.
+$cell = fn(mixed $value): string => is_bool($value)
+    ? ($value ? $this->Theme->badge({{ t|raw }}'Yes'), 'success') : $this->Theme->badge({{ t|raw }}'No')))
+    : h($value);
+?>
+{% endif %}
 {% for alias, details in relations %}
     {%~ set otherSingularVar = alias|singularize|variable %}
     {%~ if otherSingularVar == singularVar %}
         {%~ set otherSingularVar = otherSingularVar ~ 'Related' %}
     {%~ endif %}
-    {%~ set otherPluralHumanName = details.controller|underscore|humanize %}
     {%~ set otherPk = '$' ~ otherSingularVar ~ '->' ~ details.primaryKey[0] %}
+    {%~ set otherLabel = '$' ~ otherSingularVar ~ '->' ~ details.displayField %}
+    {%~ set otherFields = details.fields|filter(f => f not in details.primaryKey or f == details.displayField) %}
 
 <?php $this->start('related{{ alias }}'); ?>
 <table class="table table-hover align-middle mb-0">
     <thead>
         <tr>
-    {%~ for field in details.fields %}
+    {%~ for field in otherFields %}
             <th scope="col"><?= {{ t|raw }}'{{ field|humanize }}') ?></th>
     {%~ endfor %}
             <th scope="col" class="text-end"><?= {{ t|raw }}'Actions') ?></th>
@@ -127,19 +152,29 @@ $this->Theme->load('sweetalert2');
     <tbody>
         <?php foreach (${{ singularVar }}->{{ details.property }} as ${{ otherSingularVar }}) : ?>
         <tr>
-    {%~ for field in details.fields %}
-            <td><?= h(${{ otherSingularVar }}->{{ field }}) ?></td>
+    {%~ for field in otherFields %}
+        {%~ if field == details.displayField %}
+            <td class="fw-semibold">
+                <?= $this->Html->link(
+                    (string)${{ otherSingularVar }}->{{ field }},
+                    ['controller' => '{{ details.controller }}', 'action' => 'view', {{ otherPk|raw }}],
+                    ['class' => 'link-body-emphasis text-decoration-none'],
+                ) ?>
+            </td>
+        {%~ else %}
+            <td><?= $cell(${{ otherSingularVar }}->{{ field }}) ?></td>
+        {%~ endif %}
     {%~ endfor %}
             <td class="text-end text-nowrap">
                 <?= $this->Html->link(
                     '<i class="bi bi-eye" aria-hidden="true"></i>',
                     ['controller' => '{{ details.controller }}', 'action' => 'view', {{ otherPk|raw }}],
-                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'View'), 'aria-label' => {{ t|raw }}'View')]
+                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'View'), 'aria-label' => {{ t|raw }}'View')],
                 ) ?>
                 <?= $this->Html->link(
                     '<i class="bi bi-pencil" aria-hidden="true"></i>',
                     ['controller' => '{{ details.controller }}', 'action' => 'edit', {{ otherPk|raw }}],
-                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'Edit'), 'aria-label' => {{ t|raw }}'Edit')]
+                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'Edit'), 'aria-label' => {{ t|raw }}'Edit')],
                 ) ?>
                 <?= $this->Form->postLink(
                     '<i class="bi bi-trash" aria-hidden="true"></i>',
@@ -150,8 +185,8 @@ $this->Theme->load('sweetalert2');
                         'escapeTitle' => false,
                         'title' => {{ t|raw }}'Delete'),
                         'aria-label' => {{ t|raw }}'Delete'),
-                        'confirm' => {{ t|raw }}'Are you sure you want to delete # {0}?', {{ otherPk|raw }}),
-                    ]
+                        'confirm' => {{ t|raw }}'Delete {0}? This cannot be undone.', {{ otherLabel|raw }}),
+                    ],
                 ) ?>
             </td>
         </tr>
@@ -162,7 +197,8 @@ $this->Theme->load('sweetalert2');
 <?php if (!empty(${{ singularVar }}->{{ details.property }})) : ?>
 <div class="mb-4">
     <?= $this->Theme->component('card', [
-        'title' => {{ t|raw }}'Related {{ otherPluralHumanName }}'),
+        'title' => {{ t|raw }}'{{ alias|underscore|humanize }}'),
+        'subtitle' => {{ t|raw }}'{0} entries', count(${{ singularVar }}->{{ details.property }})),
         'body' => $this->fetch('related{{ alias }}'),
         'flush' => true,
     ]) ?>

@@ -6,6 +6,8 @@
 {% set t = useDomain ? "__d('" ~ plugin ~ "', " : '__(' %}
 {% set fields = Bake.filterFields(fields, schema, modelObject, indexColumns, ['binary', 'text']) %}
 {% set pk = '$' ~ singularVar ~ '->' ~ primaryKey[0] %}
+{% set label = '$' ~ singularVar ~ '->' ~ displayField %}
+{% set numberTypes = ['integer', 'float', 'decimal', 'biginteger', 'smallinteger', 'tinyinteger'] %}
 <?php
 /**
  * @var \{{ namespace }}\View\AppView $this
@@ -18,22 +20,11 @@ $this->Theme->load('sweetalert2');
 <?= $this->Html->link(
     '<i class="bi bi-plus-lg" aria-hidden="true"></i> ' . h({{ t|raw }}'New {{ singularHumanName }}')),
     ['action' => 'add'],
-    ['class' => 'btn btn-primary', 'escape' => false]
+    ['class' => 'btn btn-primary', 'escape' => false],
 ) ?>
 <?php $this->end(); ?>
 <?php if ($this->Theme->area() !== 'admin') : ?>
-<?= $this->Theme->component('page_header', ['actions' => $this->fetch('actions')]) ?>
-<?php endif; ?>
-
-<?php if (count(${{ pluralVar }}) === 0) : ?>
-    <div class="card">
-        <?= $this->Theme->component('empty_state', [
-            'icon' => 'inbox',
-            'title' => {{ t|raw }}'No {{ pluralHumanName|lower }} yet'),
-            'action' => ['label' => {{ t|raw }}'New {{ singularHumanName }}'), 'url' => ['action' => 'add'], 'icon' => 'plus-lg'],
-        ]) ?>
-    </div>
-    <?php return; ?>
+    <?= $this->Theme->component('page_header', ['actions' => $this->fetch('actions')]) ?>
 <?php endif; ?>
 
 <?php $this->start('crudTable'); ?>
@@ -41,7 +32,17 @@ $this->Theme->load('sweetalert2');
     <thead>
         <tr>
 {% for field in fields %}
+    {%~ set keyLabel = null %}
+    {%~ for alias, details in associations.BelongsTo|default([]) %}
+        {%~ if field == details.foreignKey %}
+            {%~ set keyLabel = details.property|humanize %}
+        {%~ endif %}
+    {%~ endfor %}
+    {%~ if keyLabel %}
+            <th scope="col"><?= $this->Paginator->sort('{{ field }}', {{ t|raw }}'{{ keyLabel }}')) ?></th>
+    {%~ else %}
             <th scope="col"><?= $this->Paginator->sort('{{ field }}') ?></th>
+    {%~ endif %}
 {% endfor %}
             <th scope="col" class="text-end"><?= {{ t|raw }}'Actions') ?></th>
         </tr>
@@ -55,7 +56,7 @@ $this->Theme->load('sweetalert2');
         {%~ for alias, details in associations.BelongsTo %}
             {%~ if field == details.foreignKey %}
                 {%~ set isKey = true %}
-            <td><?= ${{ singularVar }}->hasValue('{{ details.property }}') ? $this->Html->link(${{ singularVar }}->{{ details.property }}->{{ details.displayField }}, ['controller' => '{{ details.controller }}', 'action' => 'view', ${{ singularVar }}->{{ details.property }}->{{ details.primaryKey[0] }}]) : '' ?></td>
+            <td><?= ${{ singularVar }}->hasValue('{{ details.property }}') ? $this->Html->link((string)${{ singularVar }}->{{ details.property }}->{{ details.displayField }}, ['controller' => '{{ details.controller }}', 'action' => 'view', ${{ singularVar }}->{{ details.property }}->{{ details.primaryKey[0] }}], ['class' => 'link-secondary text-decoration-none']) : '' ?></td>
             {%~ endif %}
         {%~ endfor %}
     {%~ endif %}
@@ -67,8 +68,18 @@ $this->Theme->load('sweetalert2');
         {%~ elseif columnData.type == 'boolean' %}
             <td><?= ${{ singularVar }}->{{ field }} ? $this->Theme->badge({{ t|raw }}'Yes'), 'success') : $this->Theme->badge({{ t|raw }}'No')) ?></td>
         {%~ elseif field == displayField %}
-            <td class="fw-semibold"><?= $this->Html->link(h(${{ singularVar }}->{{ field }}), ['action' => 'view', {{ pk|raw }}], ['escape' => false]) ?></td>
-        {%~ elseif columnData.type not in ['integer', 'float', 'decimal', 'biginteger', 'smallinteger', 'tinyinteger'] %}
+            <td class="fw-semibold">
+                <?= $this->Html->link(
+                    (string)${{ singularVar }}->{{ field }},
+                    ['action' => 'view', {{ pk|raw }}],
+                    ['class' => 'link-body-emphasis text-decoration-none'],
+                ) ?>
+            </td>
+        {%~ elseif field in primaryKey %}
+            <td class="text-body-secondary"><?= h(${{ singularVar }}->{{ field }}) ?></td>
+        {%~ elseif columnData.type in ['string', 'char'] and (columnData.length is null or columnData.length > 100) %}
+            <td class="text-body-secondary"><?= h($this->Text->truncate((string)${{ singularVar }}->{{ field }}, 60)) ?></td>
+        {%~ elseif columnData.type not in numberTypes %}
             <td><?= h(${{ singularVar }}->{{ field }}) ?></td>
         {%~ elseif columnData.null %}
             <td><?= ${{ singularVar }}->{{ field }} === null ? '' : $this->Number->format(${{ singularVar }}->{{ field }}) ?></td>
@@ -81,12 +92,12 @@ $this->Theme->load('sweetalert2');
                 <?= $this->Html->link(
                     '<i class="bi bi-eye" aria-hidden="true"></i>',
                     ['action' => 'view', {{ pk|raw }}],
-                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'View'), 'aria-label' => {{ t|raw }}'View')]
+                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'View'), 'aria-label' => {{ t|raw }}'View')],
                 ) ?>
                 <?= $this->Html->link(
                     '<i class="bi bi-pencil" aria-hidden="true"></i>',
                     ['action' => 'edit', {{ pk|raw }}],
-                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'Edit'), 'aria-label' => {{ t|raw }}'Edit')]
+                    ['class' => 'btn btn-sm cronyx-icon-btn', 'escape' => false, 'title' => {{ t|raw }}'Edit'), 'aria-label' => {{ t|raw }}'Edit')],
                 ) ?>
                 <?= $this->Form->postLink(
                     '<i class="bi bi-trash" aria-hidden="true"></i>',
@@ -97,8 +108,8 @@ $this->Theme->load('sweetalert2');
                         'escapeTitle' => false,
                         'title' => {{ t|raw }}'Delete'),
                         'aria-label' => {{ t|raw }}'Delete'),
-                        'confirm' => {{ t|raw }}'Are you sure you want to delete # {0}?', {{ pk|raw }}),
-                    ]
+                        'confirm' => {{ t|raw }}'Delete {0}? This cannot be undone.', {{ label|raw }}),
+                    ],
                 ) ?>
             </td>
         </tr>
@@ -110,6 +121,7 @@ $this->Theme->load('sweetalert2');
 <?php $this->start('crudFooter'); ?>
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
     <span class="small text-body-secondary"><?= $this->Paginator->counter({{ t|raw }}'Page {{ '{{' }}page{{ '}}' }} of {{ '{{' }}pages{{ '}}' }}, showing {{ '{{' }}current{{ '}}' }} record(s) out of {{ '{{' }}count{{ '}}' }} total')) ?></span>
+    <?php if ($this->Paginator->hasPage(2)) : ?>
     <nav aria-label="<?= h({{ t|raw }}'Pages')) ?>">
         <ul class="pagination pagination-sm mb-0">
             <?= $this->Paginator->first('<i class="bi bi-chevron-double-left" aria-hidden="true"></i>', ['escape' => false]) ?>
@@ -119,11 +131,22 @@ $this->Theme->load('sweetalert2');
             <?= $this->Paginator->last('<i class="bi bi-chevron-double-right" aria-hidden="true"></i>', ['escape' => false]) ?>
         </ul>
     </nav>
+    <?php endif; ?>
 </div>
 <?php $this->end(); ?>
 
-<?= $this->Theme->component('card', [
-    'body' => $this->fetch('crudTable'),
-    'flush' => true,
-    'footer' => $this->fetch('crudFooter'),
-]) ?>
+<?php if (count(${{ pluralVar }}) === 0) : ?>
+    <div class="card">
+        <?= $this->Theme->component('empty_state', [
+            'icon' => 'inbox',
+            'title' => {{ t|raw }}'No {{ pluralHumanName|lower }} yet'),
+            'action' => ['label' => {{ t|raw }}'New {{ singularHumanName }}'), 'url' => ['action' => 'add'], 'icon' => 'plus-lg'],
+        ]) ?>
+    </div>
+<?php else : ?>
+    <?= $this->Theme->component('card', [
+        'body' => $this->fetch('crudTable'),
+        'flush' => true,
+        'footer' => $this->fetch('crudFooter'),
+    ]) ?>
+<?php endif; ?>
