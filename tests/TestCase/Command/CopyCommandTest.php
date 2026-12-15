@@ -101,6 +101,20 @@ class CopyCommandTest extends TestCase
         $this->assertFileDoesNotExist($this->target('element/admin/header.php'));
     }
 
+    public function testCopiesEverything(): void
+    {
+        mkdir($this->app . 'layout');
+        file_put_contents($this->app . 'layout' . DS . 'default.php', 'MINE');
+
+        $this->assertSame(0, $this->exec(['all']));
+
+        $this->assertFileExists($this->target('layout/admin.php'));
+        $this->assertFileExists($this->target('element/frontend/footer.php'));
+        $this->assertFileExists($this->target('Error/error400.php'));
+        $this->assertFileDoesNotExist($this->target('bake/Template/index.twig'));
+        $this->assertStringEqualsFile($this->target('layout/default.php'), 'MINE');
+    }
+
     public function testNeverOverwritesFilesOfTheApp(): void
     {
         mkdir(dirname($this->target('layout/default.php')), 0777, true);

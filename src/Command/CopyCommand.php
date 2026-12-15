@@ -20,6 +20,7 @@ use RecursiveIteratorIterator;
  *     bin/cake cronyx copy                          lists the files
  *     bin/cake cronyx copy element/frontend/footer  copies one file
  *     bin/cake cronyx copy element/components       copies a folder
+ *     bin/cake cronyx copy all                      copies everything
  *
  * The copies go to the same path in the app's `templates/` folder, which is
  * used before the theme when `AppView` uses `Cronyx\View\CronyxViewTrait`.
@@ -51,7 +52,7 @@ class CopyCommand extends Command
         return $parser
             ->setDescription(static::getDescription())
             ->addArgument('template', [
-                'help' => 'File or folder below the theme\'s templates/, e.g. element/frontend/footer. '
+                'help' => 'File or folder below the theme\'s templates/, e.g. element/frontend/footer, or `all`. '
                     . 'Without it the files are listed. Files the app has already are never overwritten.',
             ]);
     }
@@ -69,7 +70,7 @@ class CopyCommand extends Command
 
         $name = $args->getArgument('template');
         if ($name === null || $name === '') {
-            $io->out('Templates of the Cronyx theme (copy with: bin/cake cronyx copy <name>):');
+            $io->out('Templates of the Cronyx theme (copy with: bin/cake cronyx copy <name>, or `all`):');
             $mine = false;
             foreach ($files as $file) {
                 $exists = is_file($target . str_replace('/', DIRECTORY_SEPARATOR, $file));
@@ -89,7 +90,7 @@ class CopyCommand extends Command
         if (str_ends_with($name, '.php')) {
             $name = substr($name, 0, -4);
         }
-        $selected = array_values(array_filter(
+        $selected = $name === 'all' ? $files : array_values(array_filter(
             $files,
             fn(string $file): bool => $file === $name . '.php' || str_starts_with($file, $name . '/'),
         ));
