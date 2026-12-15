@@ -4,6 +4,8 @@
  Use: bin/cake bake template Posts --theme Cronyx --prefix Admin
 #}
 {% set t = useDomain ? "__d('" ~ plugin ~ "', " : '__(' %}
+{# The list leaves out timestamps and long text columns (over 100 characters), except the display field. #}
+{% set fields = fields|filter(f => f == displayField or (f not in ['created', 'modified', 'updated'] and not (Bake.columnData(f, schema).type in ['string', 'char'] and Bake.columnData(f, schema).length > 100))) %}
 {% set fields = Bake.filterFields(fields, schema, modelObject, indexColumns, ['binary', 'text']) %}
 {% set pk = '$' ~ singularVar ~ '->' ~ primaryKey[0] %}
 {% set label = '$' ~ singularVar ~ '->' ~ displayField %}

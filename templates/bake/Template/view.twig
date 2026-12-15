@@ -124,10 +124,13 @@ $this->Theme->load('sweetalert2');
 {% set relations = associations.BelongsToMany|merge(associations.HasMany) %}
 {% if relations %}
 <?php
-// Cells of the related tables: yes/no badges for booleans, text otherwise.
-$cell = fn(mixed $value): string => is_bool($value)
-    ? ($value ? $this->Theme->badge({{ t|raw }}'Yes'), 'success') : $this->Theme->badge({{ t|raw }}'No')))
-    : h($value);
+// Cells of the related tables: yes/no badges, enum labels, shortened text.
+$cell = fn(mixed $value): string => match (true) {
+    is_bool($value) => $value ? $this->Theme->badge({{ t|raw }}'Yes'), 'success') : $this->Theme->badge({{ t|raw }}'No')),
+    $value instanceof BackedEnum => h(method_exists($value, 'label') ? $value->label() : $value->value),
+    is_string($value) => h($this->Text->truncate($value, 60)),
+    default => h($value),
+};
 ?>
 {% endif %}
 {% for alias, details in relations %}
@@ -137,7 +140,9 @@ $cell = fn(mixed $value): string => is_bool($value)
     {%~ endif %}
     {%~ set otherPk = '$' ~ otherSingularVar ~ '->' ~ details.primaryKey[0] %}
     {%~ set otherLabel = '$' ~ otherSingularVar ~ '->' ~ details.displayField %}
-    {%~ set otherFields = details.fields|filter(f => f not in details.primaryKey or f == details.displayField) %}
+    {#~ Up to five columns: the display field first, no keys and no timestamps. #}
+    {%~ set otherFields = details.fields|filter(f => f == details.displayField or (f not in details.primaryKey and f not in ['created', 'modified', 'updated'] and f != details.foreignKey)) %}
+    {%~ set otherFields = (details.displayField in otherFields ? [details.displayField] : [])|merge(otherFields|filter(f => f != details.displayField))|slice(0, 5) %}
 
 <?php $this->start('related{{ alias }}'); ?>
 <table class="table table-hover align-middle mb-0">
