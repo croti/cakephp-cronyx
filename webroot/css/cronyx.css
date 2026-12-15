@@ -266,6 +266,17 @@ html[data-cronyx-area="admin"] {
     border-color: var(--cronyx-primary);
     box-shadow: 0 0 0 0.2rem rgba(var(--cronyx-primary-rgb), 0.25);
 }
+/* Required fields: FormHelper gives their container the class `required`.
+   The asterisk is decoration only (the field has the `required` attribute),
+   so screen readers get an empty alternative text. */
+.required > .form-label::after,
+.required > label:not(.form-check-label)::after,
+.required.form-check > .form-check-label::after {
+    content: "\00a0*";
+    content: "\00a0*" / "";
+    color: var(--cronyx-required-color, var(--bs-danger));
+    font-weight: 600;
+}
 .form-check-input {
     background-color: var(--cronyx-input-bg);
     border-color: var(--cronyx-control-border);

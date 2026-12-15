@@ -161,6 +161,12 @@ Pages use plain Bootstrap 5.3 markup, so its documentation applies; buttons, ale
 
 Tooltips (`data-bs-toggle="tooltip"`) and popovers start on their own.
 
+Required form fields get a red asterisk after their label. It follows CakePHP: a field is required when its validation does not allow an empty value (FormHelper then gives its container the class `required`). Change the colour with `--cronyx-required-color`, or hide the mark:
+
+```css
+.required > label::after { content: none; }
+```
+
 ## Components
 
 Render components with `$this->Theme->component()`; text is escaped, keys ending in HTML (`body`, `actions`, `footer`) are not.
