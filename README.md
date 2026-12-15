@@ -297,16 +297,11 @@ Then copy what you want to change:
 bin/cake cronyx copy                          # list all files
 bin/cake cronyx copy element/frontend/footer  # one file
 bin/cake cronyx copy element/components       # a whole folder
-bin/cake cronyx copy layout/admin --force     # overwrite a file the app has already
 ```
 
-A copy keeps its path, so `element/frontend/footer` becomes `templates/element/frontend/footer.php`, and is used from then on instead of the theme's file. Files you did not copy still come from the theme, so updates of Cronyx reach them. Without `--force` an existing file is kept. To go back to the theme's version, delete the copy.
+A copy keeps its path, so `element/frontend/footer` becomes `templates/element/frontend/footer.php`, and is used from then on instead of the theme's file. Files you did not copy still come from the theme, so updates of Cronyx reach them. The command never overwrites a file the app has already; it skips it. To go back to the theme's version, delete the copy.
 
-**Files of the app skeleton.** A new CakePHP app ships its own `templates/layout/default.php`, `templates/layout/error.php`, `templates/Error/error400.php` and `templates/Error/error500.php`. With the trait these replace the theme's files of the same name, so the frontend and the error pages lose the Cronyx look. `bin/cake cronyx copy` marks such files in its list with *(the app's file is used)*. Delete them, or overwrite them with the theme's version:
-
-```bash
-bin/cake cronyx copy layout/default --force
-```
+**Files of the app skeleton.** A new CakePHP app ships its own `templates/layout/default.php`, `templates/layout/error.php`, `templates/Error/error400.php` and `templates/Error/error500.php`. With the trait these replace the theme's files of the same name, so the frontend and the error pages lose the Cronyx look. `bin/cake cronyx copy` marks such files in its list with *(the app's file is used)*. Delete them to get the theme's look back; to edit the theme's version instead, delete the file first and then copy it.
 
 Templates of other plugins, such as the flash messages of BootstrapUI, still go to `templates/plugin/<Plugin>/` and win over the theme as well.
 

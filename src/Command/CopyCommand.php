@@ -52,12 +52,7 @@ class CopyCommand extends Command
             ->setDescription(static::getDescription())
             ->addArgument('template', [
                 'help' => 'File or folder below the theme\'s templates/, e.g. element/frontend/footer. '
-                    . 'Without it the files are listed.',
-            ])
-            ->addOption('force', [
-                'short' => 'f',
-                'boolean' => true,
-                'help' => 'Overwrite copies that already exist.',
+                    . 'Without it the files are listed. Files the app has already are never overwritten.',
             ]);
     }
 
@@ -84,7 +79,7 @@ class CopyCommand extends Command
             if ($mine) {
                 $io->out('');
                 $io->out('Files marked are in the app\'s templates/ already and replace the theme\'s.');
-                $io->out('Delete them to use the theme again, or overwrite them with --force.');
+                $io->out('Delete them to use the theme again; copy afterwards to edit the theme\'s version.');
             }
 
             return static::CODE_SUCCESS;
@@ -111,8 +106,8 @@ class CopyCommand extends Command
         $copied = 0;
         foreach ($selected as $file) {
             $to = $target . str_replace('/', DIRECTORY_SEPARATOR, $file);
-            if (is_file($to) && !$args->getOption('force')) {
-                $io->warning(sprintf('Skipped %s: it exists already (use --force to overwrite).', $to));
+            if (is_file($to)) {
+                $io->warning(sprintf('Skipped %s: the app has this file already.', $to));
                 continue;
             }
             $filesystem->mkdir(dirname($to));

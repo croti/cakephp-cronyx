@@ -101,17 +101,18 @@ class CopyCommandTest extends TestCase
         $this->assertFileDoesNotExist($this->target('element/admin/header.php'));
     }
 
-    public function testKeepsExistingCopiesUnlessForced(): void
+    public function testNeverOverwritesFilesOfTheApp(): void
     {
         mkdir(dirname($this->target('layout/default.php')), 0777, true);
         file_put_contents($this->target('layout/default.php'), 'MINE');
 
         $this->exec(['layout/default']);
         $this->assertStringEqualsFile($this->target('layout/default.php'), 'MINE');
-        $this->assertStringContainsString('--force', $this->out->output() . $this->err->output());
+        $this->assertStringContainsString('Skipped', $this->out->output() . $this->err->output());
 
-        $this->exec(['layout/default', '--force']);
-        $this->assertStringNotEqualsFile($this->target('layout/default.php'), 'MINE');
+        $this->exec(['layout']);
+        $this->assertStringEqualsFile($this->target('layout/default.php'), 'MINE');
+        $this->assertFileExists($this->target('layout/admin.php'));
     }
 
     public function testUnknownTemplate(): void
