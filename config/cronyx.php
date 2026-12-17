@@ -180,5 +180,10 @@ return [
         // With 'flash': types shown as a small notice in the corner that closes
         // on its own; the other types (warning, error) open a dialog.
         'toast' => ['success', 'info'],
+        // Replace window.alert() with Cronyx.alert() on pages that load
+        // SweetAlert2. The code after alert() then runs on at once instead of
+        // waiting. window.confirm() cannot be replaced (it has to answer at
+        // once): use data-cronyx-confirm or await Cronyx.confirm() instead.
+        'replaceAlert' => false,
     ],
 ];

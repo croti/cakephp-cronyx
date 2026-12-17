@@ -248,11 +248,25 @@ Pages that load `sweetalert2` already get its dialog for CakePHP's `confirm` opt
         'enabled' => true,
         'flash' => false,                 // true: flash messages too
         'toast' => ['success', 'info'],   // with 'flash': these close on their own; warnings and errors open a dialog
+        'replaceAlert' => false,          // true: window.alert() shows Cronyx.alert()
     ],
 ],
 ```
 
 Then SweetAlert2 is loaded on every page for `confirm` and `Cronyx.alert()`, `Cronyx.confirm()` and `Cronyx.toast()`. Flash messages stay alerts in the page.
+
+SweetAlert2 takes over CakePHP's `confirm` option (`data-confirm-message`), but not the browser dialogs your own JavaScript opens. `window.confirm()` cannot be replaced: it has to answer at once, a dialog answers later. Ask first in one of these ways instead:
+
+- **In markup**, on any link, button or form, with or without CakePHP's helpers: `data-cronyx-confirm="Delete this post?"`, optionally `data-cronyx-confirm-title="Delete?"` and `data-cronyx-confirm-ok="Delete"`. Danger classes (`btn-danger`, `btn-outline-danger`, `text-danger`, `dropdown-item-danger`) or `data-cronyx-danger` make it a red warning. It works on every page: with SweetAlert2 when loaded, else with the browser's dialog. Put it on the form or on its submit button, not on both.
+
+  ```php
+  <?= $this->Form->create($post, ['data-cronyx-confirm' => __('Publish this post now?')]) ?>
+  <button type="button" class="btn btn-outline-danger" data-cronyx-confirm="Remove the picture?" data-cronyx-confirm-ok="Remove">…</button>
+  ```
+
+- **In JavaScript**: `if (await Cronyx.confirm('Delete this post?', { danger: true, swal: { title: 'Delete?', confirmButtonText: 'Delete' } })) { … }`. `swal` passes options to SweetAlert2; without SweetAlert2 the browser's dialog answers.
+
+`window.alert()` can be replaced: with `'replaceAlert' => true` it shows `Cronyx.alert()` on the pages that load SweetAlert2. Unlike the browser's dialog it does not wait, the code after `alert()` runs on at once; the original stays available as `Cronyx.nativeAlert()`.
 
 With `'flash' => true` the layouts hand the flash messages to SweetAlert2 instead of printing alerts: dialogs first, then the toasts. Messages set with `'escape' => false` keep their HTML. Without JavaScript the usual alerts are shown. In your own layouts print the messages with `$this->Theme->flash()` instead of `$this->Flash->render()`.
 

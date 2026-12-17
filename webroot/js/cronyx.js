@@ -2,7 +2,8 @@
  * Cronyx theme for CakePHP 5 (MIT)
  * Colour mode switching. The initial mode is set server-side and by the
  * inline script in <head>; this file handles the switch and 'auto' updates.
- * Also: back links (data-cronyx-back).
+ * Also: back links (data-cronyx-back) and questions before an action
+ * (data-cronyx-confirm).
  *
  * Markup: any element with data-cronyx-mode-set="light|dark|auto", e.g.
  *   <button type="button" data-cronyx-mode-set="dark">Dark</button>
@@ -77,6 +78,76 @@
         event.preventDefault();
         window.history.back();
     });
+
+    // data-cronyx-confirm="Delete this post?" on a link, button or form asks
+    // first: with SweetAlert2 when the page loads it (Cronyx.confirm from
+    // cronyx-extensions.js), else with the browser's confirm(). Optional
+    // data-cronyx-confirm-title and data-cronyx-confirm-ok set the title and
+    // the confirm button; danger classes or data-cronyx-danger make it a red
+    // warning. Put it on the form or on its submit button, not on both.
+    function askFirst(element) {
+        var message = element.getAttribute('data-cronyx-confirm');
+        var title = element.getAttribute('data-cronyx-confirm-title');
+        var ok = element.getAttribute('data-cronyx-confirm-ok');
+        var cronyx = window.Cronyx || {};
+        if (window.Swal && typeof cronyx.confirm === 'function') {
+            var swal = {};
+            if (title) {
+                swal.title = title;
+            }
+            if (ok) {
+                swal.confirmButtonText = ok;
+            }
+            var danger = element.hasAttribute('data-cronyx-danger')
+                || element.matches('.btn-danger, .text-danger, .btn-outline-danger, .dropdown-item-danger');
+            return cronyx.confirm(message, { danger: danger, swal: swal });
+        }
+        return Promise.resolve(window.confirm(title ? title + '\n\n' + message : message));
+    }
+
+    document.addEventListener('click', function (event) {
+        var element = event.target.closest('[data-cronyx-confirm]');
+        if (!element || element.tagName === 'FORM') {
+            return;
+        }
+        if (element.hasAttribute('data-cronyx-confirmed')) {
+            element.removeAttribute('data-cronyx-confirmed');
+            return;
+        }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        askFirst(element).then(function (confirmed) {
+            if (confirmed) {
+                element.setAttribute('data-cronyx-confirmed', '');
+                element.click();
+            }
+        });
+    }, true);
+
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-cronyx-confirm')) {
+            return;
+        }
+        if (form.hasAttribute('data-cronyx-confirmed')) {
+            form.removeAttribute('data-cronyx-confirmed');
+            return;
+        }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var submitter = event.submitter && event.submitter.form === form ? event.submitter : null;
+        askFirst(form).then(function (confirmed) {
+            if (!confirmed) {
+                return;
+            }
+            if (typeof form.requestSubmit === 'function') {
+                form.setAttribute('data-cronyx-confirmed', '');
+                form.requestSubmit(submitter || undefined);
+            } else {
+                form.submit();
+            }
+        });
+    }, true);
 
     media.addEventListener('change', function () {
         if (currentMode() === 'auto') {

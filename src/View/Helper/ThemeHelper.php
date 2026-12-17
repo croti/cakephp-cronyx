@@ -475,6 +475,7 @@ class ThemeHelper extends Helper
             'i18n' => $this->scriptTexts(),
             'flash' => $this->flashMessages,
             'flashToast' => array_values((array)$this->setting('sweetalert.toast', [])),
+            'replaceAlert' => (bool)$this->setting('sweetalert.replaceAlert', false),
         ];
         $json = (string)json_encode($settings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 

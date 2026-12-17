@@ -204,6 +204,17 @@
     }, opts));
   };
 
+  // Cronyx.sweetalert.replaceAlert: window.alert() shows Cronyx.alert().
+  // Does not wait like the browser's dialog; the original stays reachable as
+  // Cronyx.nativeAlert(). confirm() cannot be replaced this way, it has to
+  // answer at once: use data-cronyx-confirm (cronyx.js) or Cronyx.confirm().
+  if (config.replaceAlert && window.Swal && !Cronyx.nativeAlert) {
+    Cronyx.nativeAlert = window.alert.bind(window);
+    window.alert = (message) => {
+      Cronyx.alert(message === undefined || message === null ? '' : String(message));
+    };
+  }
+
   /** Small notice in the corner: Cronyx.toast('Saved', 'success'). */
   Cronyx.toast = (message, icon = 'success', opts = {}) => {
     if (!window.Swal) {

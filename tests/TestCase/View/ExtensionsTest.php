@@ -117,6 +117,17 @@ class ExtensionsTest extends TestCase
         $this->assertStringContainsString('"table":{"search":"Search:"', $scripts);
     }
 
+    public function testReplaceAlertSetting(): void
+    {
+        $this->Theme->load('sweetalert2');
+        $this->assertStringContainsString('"replaceAlert":false', $this->Theme->extensionScripts(), 'Off by default');
+
+        Configure::write('Cronyx.sweetalert.replaceAlert', true);
+        $Theme = new ThemeHelper($this->view);
+        $Theme->load('sweetalert2');
+        $this->assertStringContainsString('"replaceAlert":true', $Theme->extensionScripts());
+    }
+
     public function testEmptyRichtextOptionsAreAnObject(): void
     {
         $this->Theme->load('quill');
