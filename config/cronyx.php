@@ -102,6 +102,9 @@ return [
         'cta' => null,
         // Show the light/dark/auto switch.
         'colorModeToggle' => true,
+        // User menu for signed-in users (avatar, name, the links and logout of `admin.user`);
+        // false hides it.
+        'userMenu' => true,
     ],
 
     // Frontend footer.

@@ -1,7 +1,8 @@
 <?php
 /**
  * Frontend navbar: brand, main menu (with dropdowns and mega menus), colour
- * mode switch and an optional call-to-action. Below `lg` the menu moves into an offcanvas.
+ * mode switch, an optional call-to-action and, for signed-in users, the user menu
+ * (`navbar.userMenu`). Below `lg` the menu moves into an offcanvas.
  *
  * @var \Cake\View\View $this
  */
@@ -11,6 +12,7 @@ use function Cake\I18n\__d;
 $items = $this->Menu->items('frontend');
 $cta = $this->Theme->setting('navbar.cta');
 $showToggle = (bool)$this->Theme->setting('navbar.colorModeToggle', true);
+$showUser = $this->Theme->setting('navbar.userMenu', true) !== false && $this->Theme->user() !== null;
 $offcanvasId = 'cronyx-frontend-nav';
 ?>
 <header class="cronyx-navbar navbar navbar-expand-lg sticky-top">
@@ -91,6 +93,9 @@ $offcanvasId = 'cronyx-frontend-nav';
                     <?php endif; ?>
                     <?php if (is_array($cta) && isset($cta['label'], $cta['url'])) : ?>
                         <?= $this->Html->link((string)$cta['label'], $cta['url'], ['class' => 'btn btn-primary']) ?>
+                    <?php endif; ?>
+                    <?php if ($showUser) : ?>
+                        <?= $this->element('Cronyx.common/user_menu', ['textClass' => 'd-flex d-lg-none d-xl-flex']) ?>
                     <?php endif; ?>
                 </div>
             </div>

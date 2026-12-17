@@ -99,7 +99,7 @@ Set what differs from the defaults under the `Cronyx` key, e.g. in `config/app.p
 | `adminLayouts`, `adminPrefixes` | `admin`, `login`; `Admin` | What counts as the admin area |
 | `menus`, `menuProvider` | empty | Navigation, see [Menus](#menus) |
 | `admin` | | Brand link target, header search, user menu fields, links and logout, footer line |
-| `navbar` | | Frontend call-to-action button, colour mode switch |
+| `navbar` | | Frontend call-to-action button, colour mode switch, user menu |
 | `footer` | | Frontend footer: description, up to three columns, legal links, copyright |
 | `extensions`, `richtext` | | See [Extensions](#extensions) |
 
@@ -199,6 +199,8 @@ A top item of the `frontend` menu with `'mega' => true` opens a mega menu: a wid
     ['label' => 'New: Teams', 'url' => '/teams', 'teaser' => true, 'image' => '/img/teams.jpg', 'description' => 'Work together'],
 ]],
 ```
+
+**User menu.** Signed-in users get the same menu in the frontend navbar as in the admin header: their picture or initials, name and role, the links of `admin.user.links` and *Sign out* (a POST to `admin.user.logout`). On small screens it sits in the offcanvas with the name beside the avatar. `'navbar' => ['userMenu' => false]` hides it in the frontend. The user comes from the `cronyxUser` view variable or the request's identity (fields in `admin.user`).
 
 Another plugin can supply the menus instead, through `Cronyx.menuProvider`: a callable (or invokable class name) receiving the menu name and the view. It returns the items, or `null` to fall back to the configuration. [Croute](https://github.com/croti/cakephp-croute) ships such a provider:
 

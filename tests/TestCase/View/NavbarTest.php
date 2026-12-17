@@ -30,17 +30,22 @@ class NavbarTest extends TestCase
     /**
      * @param array<array<string, mixed>> $menu Frontend menu
      * @param string $url Current URL
+     * @param array<string, mixed>|null $user Signed-in user (`cronyxUser`)
+     * @param array<string, mixed> $config More Cronyx settings
      * @return string Rendered navbar, white space between tags removed
      */
-    protected function render(array $menu, string $url = '/'): string
+    protected function render(array $menu, string $url = '/', ?array $user = null, array $config = []): string
     {
-        Configure::write('Cronyx', ['name' => 'Acme', 'menus' => ['frontend' => $menu]]);
+        Configure::write('Cronyx', ['name' => 'Acme', 'menus' => ['frontend' => $menu]] + $config);
         CronyxPlugin::loadConfig();
         $request = new ServerRequest(['url' => $url]);
         Router::setRequest($request);
         $view = new View($request);
         $view->loadHelper('Cronyx.Theme');
         $view->loadHelper('Cronyx.Menu');
+        if ($user !== null) {
+            $view->set('cronyxUser', $user);
+        }
 
         return (string)preg_replace('/>\s+</', '><', $view->element('Cronyx.frontend/navbar'));
     }
@@ -127,5 +132,54 @@ class NavbarTest extends TestCase
 
         $this->assertStringNotContainsString('cronyx-mega', $html);
         $this->assertStringContainsString('<ul class="dropdown-menu">', $html);
+    }
+
+    public function testUserMenuForSignedInUser(): void
+    {
+        $html = $this->render([['label' => 'Home', 'url' => '/']], '/', ['name' => 'Ann <A>', 'email' => 'ann@example.org', 'role' => 'Editor'], [
+            'admin' => ['user' => [
+                'links' => [['label' => 'Profile', 'url' => '/profile', 'icon' => 'person']],
+                'logout' => '/logout',
+            ]],
+        ]);
+
+        $this->assertStringContainsString('class="btn cronyx-user-btn"', $html);
+        $this->assertStringContainsString('<span class="cronyx-user-text d-flex d-lg-none d-xl-flex">', $html, 'Name beside the avatar, also in the offcanvas');
+        $this->assertStringContainsString('<span class="cronyx-user-name">Ann &lt;A&gt;</span>', $html);
+        $this->assertStringContainsString('href="/profile"', $html);
+        $this->assertMatchesRegularExpression('#<form[^>]+action="/logout"#', $html, 'Sign out is a POST');
+    }
+
+    public function testNoUserMenuForGuests(): void
+    {
+        $html = $this->render([['label' => 'Home', 'url' => '/']], '/', null, [
+            'navbar' => ['cta' => ['label' => 'Sign in', 'url' => '/login']],
+        ]);
+
+        $this->assertStringNotContainsString('cronyx-user-btn', $html);
+        $this->assertStringContainsString('>Sign in</a>', $html);
+    }
+
+    public function testUserMenuCanBeHidden(): void
+    {
+        $html = $this->render([['label' => 'Home', 'url' => '/']], '/', ['name' => 'Ann'], ['navbar' => ['userMenu' => false]]);
+
+        $this->assertStringNotContainsString('cronyx-user-btn', $html);
+    }
+
+    public function testAdminHeaderKeepsUserMenu(): void
+    {
+        Configure::write('Cronyx', ['name' => 'Acme']);
+        CronyxPlugin::loadConfig();
+        $request = new ServerRequest(['url' => '/admin']);
+        Router::setRequest($request);
+        $view = new View($request);
+        $view->loadHelper('Cronyx.Theme');
+        $view->loadHelper('Cronyx.Menu');
+        $view->set('cronyxUser', ['name' => 'Ann']);
+
+        $html = $view->element('Cronyx.admin/user_menu');
+
+        $this->assertStringContainsString('<span class="cronyx-user-text d-none d-xxl-flex">', $html);
     }
 }
