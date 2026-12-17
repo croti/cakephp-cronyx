@@ -2,7 +2,8 @@
 /**
  * Frontend navbar: brand, main menu (with dropdowns and mega menus), colour
  * mode switch, an optional call-to-action and, for signed-in users, the user menu
- * (`navbar.userMenu`). Below `lg` the menu moves into an offcanvas.
+ * (`navbar.userMenu`). Below `lg` the menu moves into an offcanvas; the user menu is then
+ * shown there as a plain list (a dropdown would open off screen).
  *
  * @var \Cake\View\View $this
  */
@@ -95,9 +96,16 @@ $offcanvasId = 'cronyx-frontend-nav';
                         <?= $this->Html->link((string)$cta['label'], $cta['url'], ['class' => 'btn btn-primary']) ?>
                     <?php endif; ?>
                     <?php if ($showUser) : ?>
-                        <?= $this->element('Cronyx.common/user_menu', ['textClass' => 'd-flex d-lg-none d-xl-flex']) ?>
+                        <div class="d-none d-lg-block">
+                            <?= $this->element('Cronyx.common/user_menu', ['textClass' => 'd-none d-xl-flex']) ?>
+                        </div>
                     <?php endif; ?>
                 </div>
+                <?php if ($showUser) : ?>
+                    <div class="d-lg-none mt-4 pt-3 border-top">
+                        <?= $this->element('Cronyx.common/user_menu', ['inline' => true]) ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </nav>

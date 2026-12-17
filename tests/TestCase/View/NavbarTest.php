@@ -144,10 +144,31 @@ class NavbarTest extends TestCase
         ]);
 
         $this->assertStringContainsString('class="btn cronyx-user-btn"', $html);
-        $this->assertStringContainsString('<span class="cronyx-user-text d-flex d-lg-none d-xl-flex">', $html, 'Name beside the avatar, also in the offcanvas');
+        $this->assertStringContainsString('<span class="cronyx-user-text d-none d-xl-flex">', $html, 'Name beside the avatar from xl on');
         $this->assertStringContainsString('<span class="cronyx-user-name">Ann &lt;A&gt;</span>', $html);
         $this->assertStringContainsString('href="/profile"', $html);
         $this->assertMatchesRegularExpression('#<form[^>]+action="/logout"#', $html, 'Sign out is a POST');
+    }
+
+    public function testUserMenuInOffcanvasIsAList(): void
+    {
+        $html = $this->render([['label' => 'Home', 'url' => '/']], '/', ['name' => 'Ann', 'email' => 'ann@example.org', 'role' => 'Editor'], [
+            'admin' => ['user' => [
+                'links' => [['label' => 'Profile', 'url' => '/profile', 'icon' => 'person'], ['divider' => true]],
+                'logout' => '/logout',
+            ]],
+        ]);
+
+        // Dropdown only from lg on; below that a plain list in the offcanvas (the dropdown opened off screen).
+        $this->assertStringContainsString('<div class="d-none d-lg-block">', $html);
+        $this->assertStringContainsString('<div class="d-lg-none mt-4 pt-3 border-top">', $html);
+        $inline = substr($html, (int)strpos($html, 'cronyx-user-inline'));
+        $this->assertStringNotContainsString('dropdown', substr($inline, 0, (int)strpos($inline, '</ul>')));
+        $this->assertStringContainsString('<strong class="text-truncate">Ann</strong>', $inline);
+        $this->assertStringContainsString('ann@example.org', $inline);
+        $this->assertMatchesRegularExpression('#<a class="nav-link d-flex align-items-center gap-2" href="/profile">#', $inline);
+        $this->assertSame(2, preg_match_all('#<form[^>]+action="/logout"#', $html), 'Sign out in the dropdown and in the list');
+        $this->assertMatchesRegularExpression('#class="nav-link d-flex align-items-center gap-2 text-danger-emphasis"#', $inline);
     }
 
     public function testNoUserMenuForGuests(): void
