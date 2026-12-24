@@ -272,7 +272,7 @@ SweetAlert2 takes over CakePHP's `confirm` option (`data-confirm-message`), but 
 
 `window.alert()` can be replaced: with `'replaceAlert' => true` it shows `Cronyx.alert()` on the pages that load SweetAlert2. Unlike the browser's dialog it does not wait, the code after `alert()` runs on at once; the original stays available as `Cronyx.nativeAlert()`.
 
-With `'flash' => true` the layouts hand the flash messages to SweetAlert2 instead of printing alerts: dialogs first, then the toasts. Messages set with `'escape' => false` keep their HTML. Without JavaScript the usual alerts are shown. In your own layouts print the messages with `$this->Theme->flash()` instead of `$this->Flash->render()`.
+With `'flash' => true` the layouts hand the flash messages to SweetAlert2 instead of printing alerts: dialogs first, then the toasts. Messages set with `'escape' => false` keep their HTML. The alerts are still printed and only hidden while scripts run: without JavaScript, or when SweetAlert2 does not load, the usual alerts are shown. In your own layouts print the messages with `$this->Theme->flash()` instead of `$this->Flash->render()`.
 
 ### Rich-text fields
 
@@ -293,6 +293,21 @@ TinyMCE is GPL-licensed and therefore not bundled. To use it, install it (`compo
 ```
 
 Without that script, fields fall back to Quill.
+
+## Content Security Policy
+
+Cronyx works under a strict policy without `'unsafe-inline'`, for example:
+
+```
+default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'
+```
+
+- The colour mode is set by a small file in `<head>` (`cronyx-mode.js`), the settings for the scripts are a JSON data block (`<script type="application/json" id="cronyx-config">`).
+- The theme colours come as a `<style>` element and as a meta element that `cronyx-mode.js` applies through the CSSOM: without a style nonce the browser drops the element, the colours stay.
+- If your app sets nonces as request attributes (`cspScriptNonce`, `cspStyleNonce`, as CakePHP's helpers read them), Cronyx adds them to its script tags and to the `<style>` element.
+- CakePHP renders `confirm` and `Form->postLink()` as `onclick` attributes, which the policy blocks. `cronyx.js` takes these clicks over: it asks (SweetAlert2 when loaded, else the browser's dialog), then follows the link, submits the button or posts the postLink's form, with or without a policy.
+- Progress bars in `stat_card` get their width through the CSSOM (`data-cronyx-progress`).
+- `img-src data:` is needed for Bootstrap's built-in icons (form controls, close buttons). The browser still reports the blocked attributes (`onclick`, `style`); they have no effect.
 
 ## Bake templates
 

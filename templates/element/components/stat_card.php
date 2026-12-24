@@ -56,7 +56,8 @@ $progress = isset($progress) && is_numeric($progress) ? max(0, min(100, (float)$
         <?php if ($progress !== null) : ?>
             <div class="progress cronyx-stat-progress" role="progressbar" aria-label="<?= h($label) ?>"
                 aria-valuenow="<?= $progress ?>" aria-valuemin="0" aria-valuemax="100">
-                <div class="progress-bar bg-<?= $tone ?>" style="width: <?= $progress ?>%"></div>
+                <div class="progress-bar bg-<?= $tone ?>" style="width: <?= $progress ?>%"
+                    data-cronyx-progress="<?= $progress ?>"></div>
             </div>
         <?php endif; ?>
         <?php if (!empty($url)) : ?>

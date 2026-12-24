@@ -236,25 +236,39 @@ class ThemeHelper extends Helper
             '<meta name="color-scheme" content="light dark">',
             // For scripts that post (uploads, drag and drop).
             is_string($token) && $token !== '' ? '<meta name="csrf-token" content="' . h($token) . '">' : '',
-            $this->colorModeScript(),
             $this->css(),
             $this->extensionCss(),
             $this->styleVariables(),
+            // After the variables: the script reads them (see styleVariables()).
+            $this->colorModeScript(),
         ]));
     }
 
     /**
-     * Inline script that resolves 'auto' before the first paint.
+     * Small synchronous script that resolves 'auto' before the first paint.
+     * A file, not an inline script, so that it also runs under a Content
+     * Security Policy with `script-src 'self'`.
      *
      * @return string
      */
     public function colorModeScript(): string
     {
-        $js = "(function(){var d=document.documentElement,m=d.getAttribute('data-cronyx-mode');"
-            . "if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}"
-            . "d.setAttribute('data-bs-theme',m);})();";
+        return (string)$this->Html->script('Cronyx.cronyx-mode.js', ['once' => true]);
+    }
 
-        return '<script>' . $js . '</script>';
+    /**
+     * ` nonce="…"` for an inline block, when the app sets a Content Security
+     * Policy with nonces (request attributes `cspScriptNonce` and
+     * `cspStyleNonce`, as CakePHP's helpers read them); else nothing.
+     *
+     * @param string $attribute Request attribute
+     * @return string
+     */
+    protected function nonce(string $attribute): string
+    {
+        $nonce = $this->getView()->getRequest()->getAttribute($attribute);
+
+        return is_string($nonce) && $nonce !== '' ? ' nonce="' . h($nonce) . '"' : '';
     }
 
     /**
@@ -344,7 +358,9 @@ class ThemeHelper extends Helper
         }
         $this->load('sweetalert2');
 
-        return '<noscript>' . $html . '</noscript>';
+        // Shown as they are, hidden once scripts run; SweetAlert2 takes them
+        // over, and if it cannot, cronyx.js shows them again.
+        return '<div class="cronyx-flash-fallback">' . $html . '</div>';
     }
 
     /**
@@ -486,7 +502,8 @@ class ThemeHelper extends Helper
 
         return implode("\n", array_filter([
             $this->extensionCss(),
-            '<script>window.CronyxConfig = ' . $json . ';</script>',
+            // A data block, not a script: allowed under any Content Security Policy.
+            '<script type="application/json" id="cronyx-config">' . $json . '</script>',
             (string)$this->Html->script($files, ['once' => true]),
         ]));
     }
@@ -561,7 +578,13 @@ class ThemeHelper extends Helper
             $css .= $name . ':' . $value . ';';
         }
 
-        return '<style>:root{' . $css . '}</style>';
+        // The inline style needs 'unsafe-inline' or the request's style nonce
+        // under a Content Security Policy; the meta element is for that case:
+        // cronyx-mode.js sets the same variables through the CSSOM.
+        $json = (string)json_encode($vars, JSON_UNESCAPED_SLASHES);
+
+        return '<meta name="cronyx-vars" content="' . h($json) . '">'
+            . '<style' . $this->nonce('cspStyleNonce') . '>:root{' . $css . '}</style>';
     }
 
     /**

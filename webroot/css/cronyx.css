@@ -1354,3 +1354,9 @@ html[data-cronyx-area="admin"] .cronyx-simple-footer {
         animation: none !important;
     }
 }
+
+/* Flash alerts SweetAlert2 shows instead (ThemeHelper::flash()): hidden once
+   scripts run, shown again by cronyx.js if SweetAlert2 cannot take over. */
+[data-cronyx-js] .cronyx-flash-fallback:not(.cronyx-flash-show) {
+    display: none;
+}

@@ -96,11 +96,13 @@ class FlashTest extends TestCase
         ]);
 
         $html = $this->Theme->flash();
-        $this->assertStringStartsWith('<noscript>', $html);
+        // printed as they are, hidden by the stylesheet once scripts run
+        $this->assertStringStartsWith('<div class="cronyx-flash-fallback">', $html);
+        $this->assertStringContainsString('alert-success', $html);
         $this->assertSame(['sweetalert2'], $this->Theme->loaded());
 
         $scripts = $this->Theme->extensionScripts();
-        preg_match('/window\.CronyxConfig = (.*?);<\/script>/', $scripts, $match);
+        preg_match('/<script type="application\/json" id="cronyx-config">(.*?)<\/script>/', $scripts, $match);
         $config = json_decode($match[1], true);
         $this->assertSame([
             ['type' => 'success', 'message' => 'Saved <b>', 'html' => false],

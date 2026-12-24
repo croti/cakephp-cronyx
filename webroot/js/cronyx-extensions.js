@@ -6,7 +6,7 @@
  *   select[data-cronyx-select]        Tom Select
  *   input[data-cronyx-date]           Flatpickr ("datetime" adds the time)
  *   canvas[data-cronyx-chart]         Chart.js, config as JSON
- *   [data-confirm-message]            SweetAlert2 instead of confirm()
+ *   [data-confirm-message]            SweetAlert2 instead of confirm() (cronyx.js)
  *   [data-cronyx-upload]              Dropzone, data-url = upload URL
  *   textarea[data-cronyx-richtext]    Quill or TinyMCE
  *   pre > code                        highlight.js with copy button
@@ -17,6 +17,20 @@
 (() => {
   'use strict';
 
+  // Settings from the ThemeHelper: a JSON data block (works under a Content
+  // Security Policy); window.CronyxConfig, for scripts that read it.
+  const readConfig = () => {
+    const element = document.getElementById('cronyx-config');
+    if (!element) {
+      return null;
+    }
+    try {
+      return JSON.parse(element.textContent || 'null');
+    } catch (e) {
+      return null;
+    }
+  };
+  window.CronyxConfig = window.CronyxConfig || readConfig();
   const config = window.CronyxConfig || { lang: 'en', i18n: {}, richtext: { editor: 'quill', options: {} } };
   const t = config.i18n || {};
   const Cronyx = (window.Cronyx = window.Cronyx || {});
@@ -226,40 +240,8 @@
     }, opts));
   };
 
-  // CakePHP's `confirm` option (links, postLinks, buttons) renders
-  // data-confirm-message plus an onclick calling confirm(). Ask with
-  // SweetAlert2 first, then let the original click run.
-  document.addEventListener('click', (event) => {
-    if (!window.Swal) {
-      return;
-    }
-    const element = event.target.closest('[data-confirm-message]');
-    // With data-cronyx-confirm as well, cronyx.js asks (once for both).
-    if (!element || element.hasAttribute('data-cronyx-confirm')) {
-      return;
-    }
-    // Its own marker: data-cronyx-confirmed belongs to cronyx.js.
-    if (element.dataset.cronyxCakeConfirmed) {
-      delete element.dataset.cronyxCakeConfirmed;
-      return;
-    }
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    const danger = element.matches('.btn-danger, .text-danger, .btn-outline-danger, .dropdown-item-danger');
-    Cronyx.confirm(element.dataset.confirmMessage, { danger }).then((confirmed) => {
-      if (!confirmed) {
-        return;
-      }
-      const original = window.confirm;
-      window.confirm = () => true;
-      element.dataset.cronyxCakeConfirmed = '1';
-      try {
-        element.click();
-      } finally {
-        window.confirm = original;
-      }
-    });
-  }, true);
+  // CakePHP's `confirm` option (data-confirm-message) is handled in
+  // cronyx.js: with Cronyx.confirm when SweetAlert2 is loaded.
 
   /* --------------------------------------------------------------- uploads */
   const uploads = (root) => {
@@ -426,6 +408,13 @@
    * SweetAlert2 shows one at a time: dialogs first, then the toasts.
    */
   const flash = async () => {
+    // The alerts printed as they are: SweetAlert2 shows them instead.
+    const fallback = document.querySelectorAll('.cronyx-flash-fallback');
+    if (!window.Swal) {
+      fallback.forEach((element) => element.classList.add('cronyx-flash-show'));
+      return;
+    }
+    fallback.forEach((element) => element.remove());
     const toastTypes = config.flashToast || [];
     const items = config.flash || [];
     const isToast = (item) => toastTypes.includes(item.type);

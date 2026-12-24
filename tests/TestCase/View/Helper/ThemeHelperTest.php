@@ -171,10 +171,39 @@ class ThemeHelperTest extends TestCase
         $head = $this->Theme->head();
 
         $this->assertStringContainsString('<meta name="color-scheme" content="light dark">', $head);
-        $this->assertStringContainsString('prefers-color-scheme: dark', $head);
+        $this->assertStringContainsString('<script src="/cronyx/js/cronyx-mode.js"></script>', $head);
         $this->assertStringContainsString('cronyx/vendor/bootstrap/bootstrap.min.css', $head);
         $this->assertStringContainsString('cronyx/vendor/bootstrap-icons/bootstrap-icons.min.css', $head);
         $this->assertStringContainsString('cronyx/css/cronyx.css', $head);
+        $this->assertLessThan(
+            strpos($head, 'cronyx-mode.js'),
+            strpos($head, 'name="cronyx-vars"'),
+            'The mode script reads the variables',
+        );
+    }
+
+    public function testHeadWorksUnderAStrictContentSecurityPolicy(): void
+    {
+        $head = $this->Theme->head();
+        // the only inline block is the style, which also goes by the CSSOM
+        $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bsrc=)[^>]*>/', $head);
+        $this->assertStringContainsString('<style>:root{', $head);
+        preg_match('/<meta name="cronyx-vars" content="([^"]*)">/', $head, $match);
+        $vars = json_decode(html_entity_decode($match[1]), true);
+        $this->assertSame('#2f6fed', $vars['--cronyx-primary']);
+        $this->assertSame('0.5rem', $vars['--cronyx-radius']);
+    }
+
+    public function testHeadUsesTheRequestNonces(): void
+    {
+        $request = (new ServerRequest())
+            ->withAttribute('cspScriptNonce', 'scr"1')
+            ->withAttribute('cspStyleNonce', 'sty"2');
+        $this->makeHelper($request);
+        $head = $this->Theme->head();
+
+        $this->assertStringContainsString('<style nonce="sty&quot;2">:root{', $head);
+        $this->assertMatchesRegularExpression('/<script src="\/cronyx\/js\/cronyx-mode\.js" nonce="scr&quot;1">/', $head);
     }
 
     public function testScripts(): void

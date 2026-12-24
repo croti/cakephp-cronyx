@@ -70,7 +70,12 @@ class ExtensionsTest extends TestCase
             strpos($scripts, 'tom-select.complete.min.js'),
             'Libraries come before the starter script',
         );
-        $this->assertMatchesRegularExpression('/window\.CronyxConfig = \{"lang":"en"/', $scripts);
+        // A JSON data block, no inline script (Content Security Policy)
+        $this->assertMatchesRegularExpression(
+            '/<script type="application\/json" id="cronyx-config">\{"lang":"en"/',
+            $scripts,
+        );
+        $this->assertStringNotContainsString('window.CronyxConfig', $scripts);
     }
 
     public function testLateLoadAddsCssAtTheEnd(): void

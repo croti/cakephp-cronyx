@@ -1,9 +1,10 @@
 /*!
  * Cronyx theme for CakePHP 5 (MIT)
- * Colour mode switching. The initial mode is set server-side and by the
- * inline script in <head>; this file handles the switch and 'auto' updates.
+ * Colour mode switching. The initial mode is set server-side and by
+ * cronyx-mode.js in <head>; this file handles the switch and 'auto' updates.
  * Also: back links (data-cronyx-back), questions before an action
- * (data-cronyx-confirm) and an eye in password fields to show the password.
+ * (data-cronyx-confirm, CakePHP's `confirm` and postLink() without inline
+ * scripts) and an eye in password fields to show the password.
  *
  * Markup: any element with data-cronyx-mode-set="light|dark|auto", e.g.
  *   <button type="button" data-cronyx-mode-set="dark">Dark</button>
@@ -128,9 +129,13 @@
             if (!confirmed) {
                 return;
             }
+            // CakePHP's own `confirm` or postLink() on the same element: run
+            // its action directly, answered once is enough.
+            if (cakeAction(element)) {
+                runCake(element);
+                return;
+            }
             element.setAttribute('data-cronyx-confirmed', '');
-            // CakePHP's own `confirm` on the same element (onclick calling
-            // confirm()) is answered already: once is enough.
             var original = window.confirm;
             if (element.hasAttribute('data-confirm-message')) {
                 window.confirm = function () {
@@ -141,6 +146,86 @@
                 element.click();
             } finally {
                 window.confirm = original;
+            }
+        });
+    }, true);
+
+    // CakePHP renders its `confirm` option (data-confirm-message) and
+    // postLink() as onclick attributes, which a Content Security Policy
+    // without 'unsafe-inline' blocks: the question is skipped and postLinks
+    // do nothing. Cronyx takes these clicks over: it asks (SweetAlert2 when
+    // loaded, else confirm()) and then follows the link, submits the button
+    // or the postLink's form. With or without a policy, the same way.
+    function postLinkForm(element) {
+        var match = /document\.([\w-]+)\.requestSubmit/.exec(element.getAttribute('onclick') || '');
+        if (match && document.forms[match[1]]) {
+            return document.forms[match[1]];
+        }
+        var previous = element.previousElementSibling;
+        if (element.tagName === 'A' && element.getAttribute('href') === '#'
+            && previous instanceof HTMLFormElement && /^post_/.test(previous.getAttribute('name') || '')) {
+            return previous;
+        }
+        return null;
+    }
+
+    function isSubmit(element) {
+        return (element.tagName === 'BUTTON' || element.tagName === 'INPUT')
+            && element.type === 'submit' && element.form instanceof HTMLFormElement;
+    }
+
+    function cakeAction(element) {
+        if (postLinkForm(element)) {
+            return true;
+        }
+        if (!element.hasAttribute('data-confirm-message')) {
+            return false;
+        }
+        return isSubmit(element) || (element.tagName === 'A' && !!element.getAttribute('href'));
+    }
+
+    function runCake(element) {
+        var form = postLinkForm(element);
+        if (form) {
+            form.requestSubmit();
+        } else if (isSubmit(element)) {
+            element.form.requestSubmit(element);
+        } else if (element.target && element.target !== '_self') {
+            window.open(element.href, element.target, 'noopener');
+        } else {
+            window.location.assign(element.href);
+        }
+    }
+
+    function askCake(element) {
+        var message = element.getAttribute('data-confirm-message');
+        if (!message) {
+            return Promise.resolve(true);
+        }
+        var cronyx = window.Cronyx || {};
+        if (window.Swal && typeof cronyx.confirm === 'function') {
+            var danger = element.matches('.btn-danger, .text-danger, .btn-outline-danger, .dropdown-item-danger');
+            return cronyx.confirm(message, { danger: danger });
+        }
+        return Promise.resolve(window.confirm(message));
+    }
+
+    document.addEventListener('click', function (event) {
+        var element = event.target.closest('[data-confirm-message], a[onclick*="requestSubmit"]');
+        // With data-cronyx-confirm as well, the listener above asks.
+        if (!element || element.hasAttribute('data-cronyx-confirm') || !cakeAction(element)) {
+            return;
+        }
+        // A link opened in a new tab or window: no question, as before.
+        if (element.tagName === 'A' && !postLinkForm(element)
+            && (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0)) {
+            return;
+        }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        askCake(element).then(function (confirmed) {
+            if (confirmed) {
+                runCake(element);
             }
         });
     }, true);
@@ -244,7 +329,33 @@
         apply(mode, true);
     };
 
+    // Without the script in <head> (blocked, or an older layout): set the
+    // Bootstrap theme now, the Cronyx palette depends on it.
+    if (!root.hasAttribute('data-bs-theme')) {
+        root.setAttribute('data-bs-theme', effective(currentMode()));
+    }
     markActive(currentMode());
+
+    // Widths set through the CSSOM: a policy without 'unsafe-inline' drops
+    // style attributes (stat_card progress bars).
+    window.Cronyx.progress = function (scope) {
+        (scope || document).querySelectorAll('[data-cronyx-progress]').forEach(function (el) {
+            var value = parseFloat(el.getAttribute('data-cronyx-progress'));
+            if (!isNaN(value)) {
+                el.style.width = Math.max(0, Math.min(100, value)) + '%';
+            }
+        });
+    };
+    window.Cronyx.progress();
+
+    // Flash alerts SweetAlert2 was to show (Cronyx.sweetalert.flash): if
+    // cronyx-extensions.js has not taken them over by now, show them as
+    // they are, so that no message is lost.
+    window.addEventListener('load', function () {
+        document.querySelectorAll('.cronyx-flash-fallback').forEach(function (el) {
+            el.classList.add('cronyx-flash-show');
+        });
+    });
 
     // Tooltips and popovers are opt-in in Bootstrap: start every one in the page.
     if (window.bootstrap) {
