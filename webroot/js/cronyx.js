@@ -357,6 +357,36 @@
         });
     });
 
+    // CakePHP puts the message for an empty required field into
+    // data-validity-message and sets it through oninvalid/oninput handlers,
+    // which a policy without 'unsafe-inline' blocks. Do the same here, so the
+    // form's own message shows instead of the browser's. ('invalid' does not
+    // bubble: listen in the capture phase.)
+    function isFilled(field) {
+        if (field.type === 'checkbox' || field.type === 'radio') {
+            return field.checked;
+        }
+        return field.value !== '';
+    }
+    document.addEventListener('invalid', function (event) {
+        var field = event.target;
+        if (!field || !field.hasAttribute || !field.hasAttribute('data-validity-message')) {
+            return;
+        }
+        field.setCustomValidity('');
+        if (!isFilled(field)) {
+            field.setCustomValidity(field.getAttribute('data-validity-message'));
+        }
+    }, true);
+    ['input', 'change'].forEach(function (type) {
+        document.addEventListener(type, function (event) {
+            var field = event.target;
+            if (field && field.hasAttribute && field.hasAttribute('data-validity-message')) {
+                field.setCustomValidity('');
+            }
+        }, true);
+    });
+
     // Tooltips and popovers are opt-in in Bootstrap: start every one in the page.
     if (window.bootstrap) {
         document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {

@@ -306,6 +306,7 @@ default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; f
 - The theme colours come as a `<style>` element and as a meta element that `cronyx-mode.js` applies through the CSSOM: without a style nonce the browser drops the element, the colours stay.
 - If your app sets nonces as request attributes (`cspScriptNonce`, `cspStyleNonce`, as CakePHP's helpers read them), Cronyx adds them to its script tags and to the `<style>` element.
 - CakePHP renders `confirm` and `Form->postLink()` as `onclick` attributes, which the policy blocks. `cronyx.js` takes these clicks over: it asks (SweetAlert2 when loaded, else the browser's dialog), then follows the link, submits the button or posts the postLink's form, with or without a policy.
+- CakePHP sets the message of an empty required field (`data-validity-message`) through `oninvalid`/`oninput` attributes, which the policy blocks too. `cronyx.js` sets it instead, so the form's own message shows, not the browser's.
 - Progress bars in `stat_card` get their width through the CSSOM (`data-cronyx-progress`).
 - `img-src data:` is needed for Bootstrap's built-in icons (form controls, close buttons). The browser still reports the blocked attributes (`onclick`, `style`); they have no effect.
 

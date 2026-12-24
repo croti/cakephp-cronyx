@@ -214,6 +214,25 @@ class ThemeHelperTest extends TestCase
         $this->assertStringContainsString('cronyx/js/cronyx.js', $scripts);
     }
 
+    /**
+     * CakePHP's own handlers for required fields are blocked by a strict
+     * policy: cronyx.js sets the message from the same attribute.
+     */
+    public function testScriptSetsTheRequiredFieldMessage(): void
+    {
+        $this->view->loadHelper('Form');
+        $this->view->Form->create([
+            'schema' => ['title' => ['type' => 'string']],
+            'required' => ['title' => 'Bitte ausfüllen'],
+        ]);
+        $control = $this->view->Form->control('title');
+        $script = (string)file_get_contents(dirname(__DIR__, 4) . '/webroot/js/cronyx.js');
+
+        $this->assertStringContainsString('data-validity-message="Bitte ausfüllen"', $control);
+        $this->assertStringContainsString("document.addEventListener('invalid'", $script);
+        $this->assertStringContainsString("field.getAttribute('data-validity-message')", $script);
+    }
+
     public function testUserIsNullWithoutData(): void
     {
         $this->assertNull($this->Theme->user());
