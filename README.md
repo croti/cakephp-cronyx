@@ -261,7 +261,7 @@ Then SweetAlert2 is loaded on every page for `confirm` and `Cronyx.alert()`, `Cr
 
 SweetAlert2 takes over CakePHP's `confirm` option (`data-confirm-message`), but not the browser dialogs your own JavaScript opens. `window.confirm()` cannot be replaced: it has to answer at once, a dialog answers later. Ask first in one of these ways instead:
 
-- **In markup**, on any link, button or form, with or without CakePHP's helpers: `data-cronyx-confirm="Delete this post?"`, optionally `data-cronyx-confirm-title="Delete?"` and `data-cronyx-confirm-ok="Delete"`. Danger classes (`btn-danger`, `btn-outline-danger`, `text-danger`, `dropdown-item-danger`) or `data-cronyx-danger` make it a red warning. It works on every page: with SweetAlert2 when loaded, else with the browser's dialog. Put it on the form or on its submit button, not on both.
+- **In markup**, on any link, button or form, with or without CakePHP's helpers: `data-cronyx-confirm="Delete this post?"`, optionally `data-cronyx-confirm-title="Delete?"` and `data-cronyx-confirm-ok="Delete"` (all three are plain text, never HTML). Danger classes (`btn-danger`, `btn-outline-danger`, `text-danger`, `dropdown-item-danger`) or `data-cronyx-danger` make it a red warning. It works on every page: with SweetAlert2 when loaded, else with the browser's dialog. Put it on the form or on its submit button, not on both.
 
   ```php
   <?= $this->Form->create($post, ['data-cronyx-confirm' => __('Publish this post now?')]) ?>

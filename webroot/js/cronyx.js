@@ -85,18 +85,26 @@
     // data-cronyx-confirm-title and data-cronyx-confirm-ok set the title and
     // the confirm button; danger classes or data-cronyx-danger make it a red
     // warning. Put it on the form or on its submit button, not on both.
+    function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, function (char) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+        });
+    }
+
     function askFirst(element) {
         var message = element.getAttribute('data-cronyx-confirm');
         var title = element.getAttribute('data-cronyx-confirm-title');
         var ok = element.getAttribute('data-cronyx-confirm-ok');
         var cronyx = window.Cronyx || {};
         if (window.Swal && typeof cronyx.confirm === 'function') {
+            // SweetAlert2 takes title and button text as HTML: escape them,
+            // the attributes are plain text.
             var swal = {};
             if (title) {
-                swal.title = title;
+                swal.title = escapeHtml(title);
             }
             if (ok) {
-                swal.confirmButtonText = ok;
+                swal.confirmButtonText = escapeHtml(ok);
             }
             var danger = element.hasAttribute('data-cronyx-danger')
                 || element.matches('.btn-danger, .text-danger, .btn-outline-danger, .dropdown-item-danger');
