@@ -109,7 +109,12 @@ class ThemeHelper extends Helper
         }
 
         $adminLayouts = (array)$this->setting('adminLayouts', ['admin', 'login']);
-        if (in_array($this->getView()->getLayout(), $adminLayouts, true)) {
+        $layout = $this->getView()->getLayout();
+        // "Cronyx.admin" is the same layout as "admin" with the Cronyx theme.
+        if (str_starts_with($layout, 'Cronyx.')) {
+            $layout = substr($layout, strlen('Cronyx.'));
+        }
+        if (in_array($layout, $adminLayouts, true)) {
             return self::AREA_ADMIN;
         }
 

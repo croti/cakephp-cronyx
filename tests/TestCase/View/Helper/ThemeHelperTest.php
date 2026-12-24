@@ -55,6 +55,22 @@ class ThemeHelperTest extends TestCase
         $this->assertSame('admin', $this->Theme->area());
     }
 
+    public function testAreaKnowsTheLayoutsInPluginSyntax(): void
+    {
+        $this->makeHelper(new ServerRequest(), 'Cronyx.admin');
+        $this->assertSame('admin', $this->Theme->area());
+
+        $this->makeHelper(new ServerRequest(), 'Cronyx.login');
+        $this->assertSame('admin', $this->Theme->area());
+
+        $this->makeHelper(new ServerRequest(), 'Cronyx.default');
+        $this->assertSame('frontend', $this->Theme->area());
+
+        // Only Cronyx's own: another plugin's "admin" layout is not taken for it.
+        $this->makeHelper(new ServerRequest(), 'Shop.admin');
+        $this->assertSame('frontend', $this->Theme->area());
+    }
+
     public function testAreaCanBeForcedByViewVar(): void
     {
         $this->view->set('cronyxArea', 'admin');

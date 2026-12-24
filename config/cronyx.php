@@ -22,8 +22,8 @@ return [
     'logo' => null,
 
     // Areas: which layouts belong to the admin area. Every other layout is
-    // treated as the frontend. A view can force the area with
-    // `$this->set('cronyxArea', 'admin')`.
+    // treated as the frontend; "Cronyx.admin" counts as "admin". A view can
+    // force the area with `$this->set('cronyxArea', 'admin')`.
     'adminLayouts' => ['admin', 'login'],
     // Routing prefixes of the admin area. Pages with another layout (error
     // pages, for example) still get the admin look and colour mode there.
