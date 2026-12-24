@@ -169,7 +169,7 @@
 
     function addReveal(input) {
         if (input.hasAttribute('data-cronyx-revealable') || input.hasAttribute('data-cronyx-no-reveal')
-            || input.closest('.input-group')) {
+            || input.closest('.input-group, .form-floating')) {
             return;
         }
         input.setAttribute('data-cronyx-revealable', '');

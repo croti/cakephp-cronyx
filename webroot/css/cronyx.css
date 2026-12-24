@@ -288,9 +288,23 @@ html[data-cronyx-area="admin"] {
     padding-right: 2.75rem;
 }
 .cronyx-reveal > .form-control.is-invalid,
-.cronyx-reveal > .form-control.is-valid {
+.cronyx-reveal > .form-control.is-valid,
+.was-validated .cronyx-reveal > .form-control:invalid,
+.was-validated .cronyx-reveal > .form-control:valid {
     background-image: none;
     padding-right: 2.75rem;
+}
+/* The wrapper stands between field and message: Bootstrap's
+   ".is-invalid ~ .invalid-feedback" no longer reaches the message. */
+.cronyx-reveal:has(> .is-invalid) ~ .invalid-feedback,
+.cronyx-reveal:has(> .is-invalid) ~ .invalid-tooltip,
+.cronyx-reveal:has(> .is-valid) ~ .valid-feedback,
+.cronyx-reveal:has(> .is-valid) ~ .valid-tooltip,
+.was-validated .cronyx-reveal:has(> :invalid) ~ .invalid-feedback,
+.was-validated .cronyx-reveal:has(> :invalid) ~ .invalid-tooltip,
+.was-validated .cronyx-reveal:has(> :valid) ~ .valid-feedback,
+.was-validated .cronyx-reveal:has(> :valid) ~ .valid-tooltip {
+    display: block;
 }
 .cronyx-reveal > input::-ms-reveal,
 .cronyx-reveal > input::-ms-clear {
