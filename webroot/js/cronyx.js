@@ -125,9 +125,22 @@
         event.preventDefault();
         event.stopImmediatePropagation();
         askFirst(element).then(function (confirmed) {
-            if (confirmed) {
-                element.setAttribute('data-cronyx-confirmed', '');
+            if (!confirmed) {
+                return;
+            }
+            element.setAttribute('data-cronyx-confirmed', '');
+            // CakePHP's own `confirm` on the same element (onclick calling
+            // confirm()) is answered already: once is enough.
+            var original = window.confirm;
+            if (element.hasAttribute('data-confirm-message')) {
+                window.confirm = function () {
+                    return true;
+                };
+            }
+            try {
                 element.click();
+            } finally {
+                window.confirm = original;
             }
         });
     }, true);

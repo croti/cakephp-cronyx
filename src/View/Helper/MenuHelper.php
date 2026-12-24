@@ -94,7 +94,9 @@ class MenuHelper extends Helper
                 : [];
             $url = $item['url'] ?? null;
             if (array_key_exists('href', $item)) {
-                $href = is_string($item['href']) && $item['href'] !== '' ? $item['href'] : null;
+                $href = is_string($item['href']) && $item['href'] !== '' && $this->isSafe($item['href'])
+                    ? $item['href']
+                    : null;
                 $url = $href;
             } else {
                 $href = $this->href($url);
@@ -172,6 +174,10 @@ class MenuHelper extends Helper
     protected function href(mixed $url): ?string
     {
         if (is_string($url) && $url !== '') {
+            if (!$this->isSafe($url)) {
+                return null;
+            }
+
             return $this->isExternal($url) || str_starts_with($url, '#') ? $url : Router::url($url);
         }
         if (is_array($url)) {
@@ -243,6 +249,30 @@ class MenuHelper extends Helper
      */
     protected function isExternal(string $url): bool
     {
-        return (bool)preg_match('#^([a-z][a-z0-9+.-]*:|//)#i', $url);
+        return (bool)preg_match('#^([a-z][a-z0-9+.-]*:|//|/\\\\)#i', $url);
+    }
+
+    /**
+     * Whether a string URL may become a link: http(s), mailto, tel, paths
+     * and anchors; no javascript:, data: and the like. Menus may come from a
+     * database that editors fill.
+     *
+     * @param string $url URL
+     * @return bool
+     */
+    protected function isSafe(string $url): bool
+    {
+        // Browsers drop tabs and line breaks anywhere and control characters
+        // in front: "java<TAB>script:" is "javascript:".
+        $url = (string)preg_replace('/[\x00-\x20\x7F]+/', '', $url);
+        // "/\host" is "//host" to browsers: another site that looks like a path.
+        if (str_starts_with($url, '/\\')) {
+            return false;
+        }
+        if (preg_match('/^[a-z][a-z0-9+.\-]*:/i', $url)) {
+            return (bool)preg_match('/^(https?|mailto|tel):/i', $url);
+        }
+
+        return true;
     }
 }

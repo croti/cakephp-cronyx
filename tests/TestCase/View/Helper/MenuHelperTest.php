@@ -82,6 +82,25 @@ class MenuHelperTest extends TestCase
         $this->assertFalse($menu->isCurrent(null));
     }
 
+    public function testUnsafeUrlsBecomeNoLink(): void
+    {
+        $items = $this->helper('/')->normalize([
+            ['label' => 'A', 'url' => 'javascript:alert(1)'],
+            ['label' => 'B', 'url' => "java\tscript:alert(1)"],
+            ['label' => 'C', 'url' => 'data:text/html,x'],
+            ['label' => 'D', 'href' => "\x01javascript:alert(1)"],
+            ['label' => 'E', 'url' => '/\\evil.example/x'],
+            ['label' => 'F', 'url' => 'mailto:info@example.org'],
+            ['label' => 'G', 'url' => 'tel:+491234'],
+            ['label' => 'H', 'url' => '/pages/about'],
+        ]);
+
+        $this->assertSame(
+            [null, null, null, null, null, 'mailto:info@example.org', 'tel:+491234', '/pages/about'],
+            array_column($items, 'url'),
+        );
+    }
+
     public function testHrefRespectsBase(): void
     {
         $items = $this->helper('/pages/about', '/CakeTheme')->normalize([

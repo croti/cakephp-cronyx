@@ -234,11 +234,13 @@
       return;
     }
     const element = event.target.closest('[data-confirm-message]');
-    if (!element) {
+    // With data-cronyx-confirm as well, cronyx.js asks (once for both).
+    if (!element || element.hasAttribute('data-cronyx-confirm')) {
       return;
     }
-    if (element.dataset.cronyxConfirmed) {
-      delete element.dataset.cronyxConfirmed;
+    // Its own marker: data-cronyx-confirmed belongs to cronyx.js.
+    if (element.dataset.cronyxCakeConfirmed) {
+      delete element.dataset.cronyxCakeConfirmed;
       return;
     }
     event.preventDefault();
@@ -250,7 +252,7 @@
       }
       const original = window.confirm;
       window.confirm = () => true;
-      element.dataset.cronyxConfirmed = '1';
+      element.dataset.cronyxCakeConfirmed = '1';
       try {
         element.click();
       } finally {
