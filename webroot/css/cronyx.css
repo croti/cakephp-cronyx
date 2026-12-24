@@ -277,6 +277,54 @@ html[data-cronyx-area="admin"] {
     color: var(--cronyx-required-color, var(--bs-danger));
     font-weight: 600;
 }
+/* Eye in password fields (cronyx.js): shows and hides the password.
+   The red validation icon of Bootstrap would sit under the eye, so it is
+   left out there; the red border and the message stay. */
+.cronyx-reveal {
+    position: relative;
+    display: block;
+}
+.cronyx-reveal > .form-control {
+    padding-right: 2.75rem;
+}
+.cronyx-reveal > .form-control.is-invalid,
+.cronyx-reveal > .form-control.is-valid {
+    background-image: none;
+    padding-right: 2.75rem;
+}
+.cronyx-reveal > input::-ms-reveal,
+.cronyx-reveal > input::-ms-clear {
+    display: none;
+}
+.cronyx-reveal-btn {
+    position: absolute;
+    top: 50%;
+    right: 0.35rem;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--bs-border-radius-sm);
+    background: transparent;
+    color: var(--bs-secondary-color);
+    font-size: 1.1rem;
+    line-height: 1;
+}
+.cronyx-reveal-btn:hover,
+.cronyx-reveal-btn[aria-pressed="true"] {
+    color: var(--bs-body-color);
+}
+.cronyx-reveal-btn:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(var(--cronyx-primary-rgb), 0.25);
+}
+.cronyx-reveal-btn:disabled {
+    opacity: 0.5;
+}
 .form-check-input {
     background-color: var(--cronyx-input-bg);
     border-color: var(--cronyx-control-border);

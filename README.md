@@ -170,6 +170,8 @@ Required form fields get a red asterisk after their label. It follows CakePHP: a
 .required > label::after { content: none; }
 ```
 
+Password fields get an eye inside the field (`cronyx.js`): it shows the password and hides it again, keeps the caret where it was, and turns the field back into a password field before the form is sent. Labels follow the page language (German or English). Leave a field out with `data-cronyx-no-reveal`; fields inside an `input-group` are left alone. For fields added later: `Cronyx.passwordReveal(container)`.
+
 ## Components
 
 Render components with `$this->Theme->component()`; text is escaped, keys ending in HTML (`body`, `actions`, `footer`) are not.

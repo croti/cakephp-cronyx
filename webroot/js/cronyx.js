@@ -2,8 +2,8 @@
  * Cronyx theme for CakePHP 5 (MIT)
  * Colour mode switching. The initial mode is set server-side and by the
  * inline script in <head>; this file handles the switch and 'auto' updates.
- * Also: back links (data-cronyx-back) and questions before an action
- * (data-cronyx-confirm).
+ * Also: back links (data-cronyx-back), questions before an action
+ * (data-cronyx-confirm) and an eye in password fields to show the password.
  *
  * Markup: any element with data-cronyx-mode-set="light|dark|auto", e.g.
  *   <button type="button" data-cronyx-mode-set="dark">Dark</button>
@@ -148,6 +148,69 @@
             }
         });
     }, true);
+
+    // Password fields get an eye inside the field that shows and hides the
+    // password. Opt out with data-cronyx-no-reveal; fields in an input-group
+    // are left alone. Before the form is sent the field is a password field
+    // again, so the browser stores it as one.
+    var german = /^de\b/i.test(root.lang || '');
+    var REVEAL = {
+        show: german ? 'Passwort anzeigen' : 'Show password',
+        hide: german ? 'Passwort verbergen' : 'Hide password'
+    };
+
+    function revealState(input, button, shown) {
+        input.type = shown ? 'text' : 'password';
+        button.setAttribute('aria-pressed', shown ? 'true' : 'false');
+        button.setAttribute('aria-label', shown ? REVEAL.hide : REVEAL.show);
+        button.title = shown ? REVEAL.hide : REVEAL.show;
+        button.firstChild.className = 'bi ' + (shown ? 'bi-eye-slash' : 'bi-eye');
+    }
+
+    function addReveal(input) {
+        if (input.hasAttribute('data-cronyx-revealable') || input.hasAttribute('data-cronyx-no-reveal')
+            || input.closest('.input-group')) {
+            return;
+        }
+        input.setAttribute('data-cronyx-revealable', '');
+        var wrap = document.createElement('span');
+        wrap.className = 'cronyx-reveal';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'cronyx-reveal-btn';
+        button.appendChild(document.createElement('i')).setAttribute('aria-hidden', 'true');
+        if (input.id) {
+            button.setAttribute('aria-controls', input.id);
+        }
+        wrap.appendChild(button);
+        revealState(input, button, false);
+        // Keep the focus and the caret in the field
+        button.addEventListener('mousedown', function (event) {
+            event.preventDefault();
+        });
+        button.addEventListener('click', function () {
+            var start = input.selectionStart;
+            var end = input.selectionEnd;
+            revealState(input, button, input.type === 'password');
+            if (document.activeElement === input && start !== null) {
+                input.setSelectionRange(start, end);
+            }
+        });
+        button.disabled = input.disabled;
+        if (input.form) {
+            input.form.addEventListener('submit', function () {
+                revealState(input, button, false);
+            });
+        }
+    }
+
+    window.Cronyx = window.Cronyx || {};
+    window.Cronyx.passwordReveal = function (scope) {
+        (scope || document).querySelectorAll('input[type="password"]').forEach(addReveal);
+    };
+    window.Cronyx.passwordReveal();
 
     media.addEventListener('change', function () {
         if (currentMode() === 'auto') {
