@@ -387,6 +387,62 @@
         }, true);
     });
 
+    // Sticky toolbar: keep it right below the header, whatever the header's
+    // height; make it slim while it sticks (a bottom margin makes up for the
+    // lost height, so the content below does not jump) and leave room for
+    // header and toolbar when the page jumps to an anchor or a field.
+    var stickyBar = document.querySelector('[data-cronyx-sticky]');
+    var header = document.querySelector('.cronyx-admin-header');
+    if (stickyBar && header) {
+        var wide = window.matchMedia('(min-width: 768px)');
+        var stuck = false;
+        var waiting = false;
+        var place = function () {
+            var headerHeight = header.offsetHeight;
+            root.style.setProperty('--cronyx-header-height', headerHeight + 'px');
+            root.style.setProperty('--cronyx-sticky-offset', (headerHeight + stickyBar.offsetHeight + 16) + 'px');
+            // background and hairline from window edge to window edge, without overflow
+            stickyBar.style.setProperty('--cronyx-bleed-left', (-stickyBar.getBoundingClientRect().left) + 'px');
+            stickyBar.style.setProperty('--cronyx-bleed-width', root.clientWidth + 'px');
+        };
+        var setStuck = function (on) {
+            if (on === stuck) {
+                return;
+            }
+            stuck = on;
+            if (on) {
+                var before = stickyBar.offsetHeight;
+                stickyBar.classList.add('cronyx-toolbar-stuck');
+                stickyBar.style.marginBottom = Math.max(0, before - stickyBar.offsetHeight) + 'px';
+            } else {
+                stickyBar.classList.remove('cronyx-toolbar-stuck');
+                stickyBar.style.marginBottom = '';
+            }
+            place();
+        };
+        var check = function () {
+            waiting = false;
+            setStuck(wide.matches && window.scrollY > 0
+                && stickyBar.getBoundingClientRect().top <= header.offsetHeight + 1);
+        };
+        window.addEventListener('scroll', function () {
+            if (!waiting) {
+                waiting = true;
+                window.requestAnimationFrame(check);
+            }
+        }, { passive: true });
+        window.addEventListener('resize', function () {
+            setStuck(false);
+            place();
+            check();
+        });
+        if (window.ResizeObserver) {
+            new ResizeObserver(place).observe(header);
+        }
+        place();
+        check();
+    }
+
     // Tooltips and popovers are opt-in in Bootstrap: start every one in the page.
     if (window.bootstrap) {
         document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {

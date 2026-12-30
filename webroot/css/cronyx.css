@@ -965,6 +965,57 @@ img.cronyx-avatar {
     flex-wrap: wrap;
     gap: 0.5rem;
 }
+/* Sticky toolbar (opt-in): stays below the header. At rest it looks like the
+   plain toolbar; once it sticks (cronyx.js sets .cronyx-toolbar-stuck) it gets
+   slim, with the header's background and hairline across the whole window.
+   cronyx.js measures the header and the window edges; a bottom margin keeps
+   the content below in place while the toolbar shrinks. */
+@media (min-width: 768px) {
+    .cronyx-toolbar-sticky {
+        --cronyx-toolbar-bg: rgba(255, 255, 255, 0.92);
+        position: sticky;
+        top: var(--cronyx-header-height, 4.75rem);
+        z-index: 1010; /* below the header (sticky-top: 1020) */
+        isolation: isolate;
+    }
+    [data-bs-theme="dark"] .cronyx-toolbar-sticky {
+        --cronyx-toolbar-bg: rgba(16, 18, 22, 0.94);
+    }
+    .cronyx-toolbar-sticky::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--cronyx-bleed-left, 0);
+        width: var(--cronyx-bleed-width, 100%);
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0;
+        background: var(--cronyx-toolbar-bg);
+        backdrop-filter: saturate(160%) blur(12px);
+        -webkit-backdrop-filter: saturate(160%) blur(12px);
+        box-shadow: 0 1px 0 var(--bs-border-color);
+        transition: opacity 0.15s ease;
+    }
+    .cronyx-toolbar-stuck {
+        padding-top: 0.625rem;
+        padding-bottom: 0.625rem;
+    }
+    .cronyx-toolbar-stuck::before {
+        opacity: 1;
+    }
+    .cronyx-toolbar-stuck .cronyx-page-title {
+        margin: 0;
+        font-size: 1.1538rem; /* 15px at the 13px admin scale */
+    }
+    .cronyx-toolbar-stuck .cronyx-breadcrumb,
+    .cronyx-toolbar-stuck .cronyx-page-subtitle {
+        display: none;
+    }
+    html:has(.cronyx-toolbar-sticky) {
+        scroll-padding-top: var(--cronyx-sticky-offset, 8rem);
+    }
+}
 
 /* ---------- Admin footer ---------- */
 .cronyx-admin-footer {

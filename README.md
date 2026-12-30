@@ -98,7 +98,7 @@ Set what differs from the defaults under the `Cronyx` key, e.g. in `config/app.p
 | `colorMode` | frontend `auto`, admin `dark` | Start mode per area, cookie name, optional `userPreference` callable |
 | `adminLayouts`, `adminPrefixes` | `admin`, `login`; `Admin` | What counts as the admin area |
 | `menus`, `menuProvider` | empty | Navigation, see [Menus](#menus) |
-| `admin` | | Brand link target, header search, user menu fields, links and logout, footer line |
+| `admin` | | Brand link target, header search, user menu fields, links and logout, footer line, `stickyToolbar` (default `false`) |
 | `navbar` | | Frontend call-to-action button, colour mode switch, user menu |
 | `footer` | | Frontend footer: description, up to three columns, legal links, copyright |
 | `extensions`, `richtext` | | See [Extensions](#extensions) |
@@ -126,6 +126,7 @@ The layouts read these blocks and view variables:
 | `headerActions` block | `admin` | Icon buttons in the header, before the colour mode switch and user menu |
 | `subtitle` variable | `admin`, `login` | Line below the title |
 | `cronyxToolbar` variable | `admin` | `false` hides the toolbar |
+| `cronyxToolbarSticky` variable | `admin` | `true` keeps the toolbar below the header while the page scrolls (from 768px width up), slim while it sticks; overrides the setting `admin.stickyToolbar` |
 | `cronyxUser` variable | `admin` | Signed-in user (`name`, `email`, `role`, optionally `avatar`: URL of a picture instead of the initials) when the Authentication plugin's `identity` is not used |
 | `hero` block | `default` | Full-width area between navbar and content |
 | `below` block | `login` | Text below the card, e.g. a sign-up link |
