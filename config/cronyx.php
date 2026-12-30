@@ -93,6 +93,10 @@ return [
         ],
         // Thin footer line with the copyright.
         'footer' => true,
+        // Toolbar (title, breadcrumbs, actions) stays below the header while the page
+        // scrolls, from 768px width up; while it sticks it gets slim. A view overrides it
+        // with the `cronyxToolbarSticky` variable (true/false).
+        'stickyToolbar' => false,
     ],
 
     // Frontend navbar.

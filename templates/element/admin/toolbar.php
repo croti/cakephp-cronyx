@@ -14,6 +14,10 @@
  *
  * Hide it with `$this->set('cronyxToolbar', false)`.
  *
+ * Keep it below the header while the page scrolls with
+ * `$this->set('cronyxToolbarSticky', true)`, or for every admin page with the
+ * setting `Cronyx.admin.stickyToolbar`; the view variable wins.
+ *
  * @var \Cake\View\View $this
  */
 use function Cake\Core\h;
@@ -25,8 +29,12 @@ $crumbs = $this->helpers()->has('Breadcrumbs') ? $this->Breadcrumbs->getCrumbs()
 if ($title === '' && !$crumbs && $actions === '') {
     return;
 }
+$sticky = $this->get('cronyxToolbarSticky');
+if (!is_bool($sticky)) {
+    $sticky = (bool)$this->Theme->setting('admin.stickyToolbar', false);
+}
 ?>
-<div class="cronyx-toolbar <?= h($this->Theme->containerClass()) ?>">
+<div class="cronyx-toolbar<?= $sticky ? ' cronyx-toolbar-sticky' : '' ?> <?= h($this->Theme->containerClass()) ?>"<?= $sticky ? ' data-cronyx-sticky' : '' ?>>
     <div class="flex-grow-1 min-w-0">
         <?php if ($title !== '') : ?>
             <h1 class="cronyx-page-title"><?= h($title) ?></h1>

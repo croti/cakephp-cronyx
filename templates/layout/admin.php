@@ -10,7 +10,8 @@
  * - `headerActions`: extra icon buttons in the header (e.g. notifications)
  * - `meta`, `css`, `script`: the usual extra tags
  *
- * View variables: `subtitle`, `cronyxUser`, `cronyxToolbar` (false hides it).
+ * View variables: `subtitle`, `cronyxUser`, `cronyxToolbar` (false hides it),
+ * `cronyxToolbarSticky` (true keeps the toolbar below the header).
  *
  * @var \Cake\View\View $this
  */
