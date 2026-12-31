@@ -321,8 +321,10 @@
         quill.root.setAttribute('aria-label', label.textContent.trim());
         label.addEventListener('click', () => quill.focus());
       }
+      // getSemanticHTML() writes every space as &nbsp;; with those the browser
+      // cannot wrap the saved text, so hand over normal spaces.
       const sync = () => {
-        textarea.value = quill.getLength() > 1 ? quill.getSemanticHTML() : '';
+        textarea.value = quill.getLength() > 1 ? quill.getSemanticHTML().replace(/&nbsp;|\u00a0/g, ' ') : '';
       };
       quill.on('text-change', sync);
       if (textarea.form) {
